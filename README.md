@@ -7,6 +7,8 @@
 ## 🔍 Overview
 This Excel-based Officer Performance Brief (OPB) / Airman Leadership Quality (ALQ) worksheet provides a structured tool for preparing annual performance evaluations for Air Force officers. The worksheet guides evaluators through the entire process of creating performance statements that meet USAF requirements per AFI 36-2406.
 
+It was last checked against AFI 36-2406 of 22 August 2025 with AFGM2026-01 of 25 February 2026. Check e-Publishing for anything newer.
+
 ## 🎯 Purpose
 The OPB Worksheet serves multiple purposes:
 
@@ -54,11 +56,15 @@ The workbook contains 8 sheets:
    - Include stratification information if applicable
    - Add future assignment and/or developmental education recommendations if appropriate
 
-4. **Review the Report Sheet**: This automatically compiles all inputs into the final format
+4. **Write the blocks the worksheet has no sheet for**: the Report sheet's instructions give the wording
+   - Stratification, for the rater and the higher level reviewer: "THIS SECTION NOT USED" if there is none
+   - Mandatory comments: the fitness assessment, and statements for commanders, military housing oversight and voting assistance officers
+
+5. **Review the Report Sheet**: This automatically compiles all inputs into the final format
    - Verify all information has transferred correctly
    - Check character counts to ensure compliance with limits
 
-5. **Export**: The Report sheet assessment cells can be copied into [myEval](https://myfss.us.af.mil/USAFCommunity/s/usaf-evaluation-management) on myFSS.
+6. **Export**: The Report sheet assessment cells can be copied into [myEval](https://myfss.us.af.mil/USAFCommunity/s/usaf-evaluation-management) on myFSS.
 
 ### ✅ Key Requirements for Performance Statements
 - Must be standalone sentences
@@ -69,16 +75,19 @@ The workbook contains 8 sheets:
 
 ## 📚 References and Resources
 The worksheet includes links to essential references:
-- [AFI 36-2406 (Officer and Enlisted Evaluation Systems)](http://static.e-publishing.af.mil/production/1/af_a1/publication/afi36-2406/afi36-2406.pdf)
+- [AFI 36-2406 (Officer and Enlisted Evaluation Systems)](https://static.e-publishing.af.mil/production/1/af_a1/publication/afi36-2406/afi36-2406.pdf)
 - [OPB Worksheet Overview](guidance/2023-opb-worksheet-overview.pdf)
 - [ALQ Writing Guide](guidance/2023-alq-writing-guide.pdf)
 - [ALQ Foundational Changes](guidance/2023-alq-evaluation-foundational-changes.pdf)
 - [ALQ Writing Guide (myFSS)](https://myfss.us.af.mil/USAFCommunity/s/knowledge-detail?pid=kA0t0000000wkx6CAA)
 
+The guides in `guidance/` date from 2023 and still say "Inclusion & Teamwork" for what is now "Collaboration".
+
 ## 👥 Contributions and Feedback
 This worksheet is maintained in this GitHub repository. Contributions, bug reports, and improvement suggestions are welcome via GitHub issues or pull requests.
 
 ## 📆 Version History
+- Unreleased: matches AFGM2026-01, including "Collaboration" (was "Inclusion & Teamwork") and the mandatory fitness comment
 - v2025.1: Initial release
 
 ## 🙏 Acknowledgements
