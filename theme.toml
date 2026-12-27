@@ -1,0 +1,33 @@
+# One look for the web page and the spreadsheet. The spreadsheet uses "light".
+
+[light]
+chrome = "#e3e7ed"
+well = "#ffffff"
+ink = "#14181f"
+muted = "#4b5563"
+line = "#aeb8c6"
+bar = "#12294d"
+on_bar = "#ffffff"
+accent = "#1a4f94"
+on_accent = "#ffffff"
+input = "#eaf1fc"
+rule = "#e9f3e4"
+example = "#fdf4d7"
+bad = "#b3261e"
+bad_well = "#fdeceb"
+
+[dark]
+chrome = "#3a4049"
+well = "#1c1e22"
+ink = "#f1f3f6"
+muted = "#b9c1cc"
+line = "#5c6572"
+bar = "#0f1a2c"
+on_bar = "#ffffff"
+accent = "#9cc2f5"
+on_accent = "#10203a"
+input = "#131a26"
+rule = "#1a251a"
+example = "#29230f"
+bad = "#ffb0a8"
+bad_well = "#3a1916"

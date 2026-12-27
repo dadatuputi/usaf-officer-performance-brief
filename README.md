@@ -1,107 +1,60 @@
-# 📋 Officer Performance Brief (OPB) Worksheet
+# Officer Performance Brief (OPB) worksheet
 
-![a screenshot of the OPB report overview](screenshot0.png)
+![The web page, open at Executing the Mission](screenshot-page.png)
 
-![a screenshot of the OPB executing the mission worksheet](screenshot1.png)
+Write an Air Force Officer Performance Brief against the rules of AFI 36-2406. The worksheet comes in three forms, all built from the same rules:
 
-## 🔍 Overview
-This Excel-based Officer Performance Brief (OPB) / Airman Leadership Quality (ALQ) worksheet provides a structured tool for preparing annual performance evaluations for Air Force officers. The worksheet guides evaluators through the entire process of creating performance statements that meet USAF requirements per AFI 36-2406.
+| Form | Use it for |
+| --- | --- |
+| [Web page](https://dadatuputi.github.io/usaf-officer-performance-brief/) | Writing in a browser. Download it from its Sources and downloads section to work offline: it is one file. |
+| [Spreadsheet](https://dadatuputi.github.io/usaf-officer-performance-brief/opb-worksheet.xlsx) | Writing in Excel 2019 or later. |
+| [AI agent guide](https://dadatuputi.github.io/usaf-officer-performance-brief/opb-agent-guide.txt) | Giving to an AI agent, which drafts text the web page can open. |
 
-It was last checked against AFI 36-2406 of 22 August 2025 with its 27 May 2026 change and AFGM2026-01 of 7 August 2026. Check e-Publishing for anything newer.
+It covers Air Force officers in the Regular Air Force, Reserve and Air National Guard, not the Space Force. It is unofficial, and the AFI wins over it. The rules were last checked on 27 December 2026 against AFI 36-2406 of 22 August 2025, with Change 1 (27 May 2026) and AFGM2026-01 (7 August 2026).
 
-## 🎯 Purpose
-The OPB Worksheet serves multiple purposes:
+## Write an OPB
 
-1. **Standardization**: Ensures all officer evaluations follow the same format and include all required elements
-2. **Guidance**: Provides relevant instructions from AFI 36-2406 within each section
-3. **Organization**: Separates evaluation components into logical sections that align with Air Force leadership expectations
-4. **Compilation**: Automatically generates a properly formatted final report from inputs across multiple worksheets
+1. Work through the blocks in order. Each has its rules with their AFI paragraphs, an example and a character count.
+2. In the four performance areas, write one or two statements. The Action, Impact and Notes boxes are for working out a statement and do not go in the report.
+3. Look at the warnings. They name words that often break a rule, such as "#" outside a stratification block, but they cannot find every problem.
+4. Check the Report, then copy each block into [myEval](https://myfss.us.af.mil/USAFCommunity/s/usaf-evaluation-management).
 
-## 📑 File Structure
-[opb-agent-guide.txt](opb-agent-guide.txt) holds the same rules as plain text, for AI agents.
+The web page sends nothing anywhere and keeps nothing after you close it. **Save** writes your draft to a text file, and **Open** reads it back.
 
-The workbook contains 8 sheets:
+## Use an AI agent
 
-- **Report**: The final output combining all inputs (read-only, auto-generated)
-- **0. Duty Description**: Documentation of officer's position and responsibilities
-- **1. Executing the Mission**: Assessment of mission accomplishment effectiveness
-- **2. Leading People**: Evaluation of leadership, team building, and communication skills
-- **3. Managing Resources**: Assessment of resource management and accountability
-- **4. Improving the Unit**: Evaluation of innovation and critical thinking contributions
-- **5. Higher Level Reviewer Assessment**: Senior leadership evaluation and stratification
-- **Resources**: Reference materials and links to official documentation
-
-## 📝 Usage Instructions
-
-### 🚀 Getting Started
-1. Get the latest version of the worksheet
-    - Navigate to the [Releases](../../releases) section of this repository
-    - Download the latest release by clicking on the ZIP file under "Assets"
-    - Extract the ZIP file to your preferred location
-2. Open the extracted OPB Worksheet Excel file (.xlsx)
-3. Enable editing if prompted
-
-### 🤖 Use It with an AI Agent
-1. Give your agent [opb-agent-guide.txt](opb-agent-guide.txt), or paste its text. GenAI.mil accepts a `.txt` upload but not Excel
-2. Ask: "Follow this guide and help me write an OPB." Then give it your notes for the rating period
-3. Paste the result into the worksheet, which counts the characters and shows the whole report
+1. Give the agent the guide, or paste its text. GenAI.mil accepts a `.txt` upload.
+2. Ask: "Follow this guide and help me write an OPB." Then give it your notes for the rating period.
+3. On the web page, press **Open** and paste the answer. The page counts and checks it.
 
 Use "Capt Snuffy" in place of the real name, enter only what the AI tool is approved to hold, and check every fact and number yourself.
 
-### 🧩 Step-by-Step Guide
-1. **Start with Sheet 0**: Complete the duty description first
-   - Follow the embedded instructions in green boxes
-   - Be specific about position title, level of responsibility, and scope of duties
-   - Only use acronyms from the approved acronym list
+## Change the rules
 
-2. **Complete Sheets 1-4**: Work through each ALQ assessment area
-   - Each sheet requires at least one performance statement following the format:
-     - Action/behavior taken by the officer
-     - Impact/results/outcome of that behavior
-   - Alternatively, you may use "THIS SECTION NOT USED" if appropriate
-   - Character limits are enforced - be concise and specific
+Everything comes from [rules.toml](rules.toml). Each rule has its paragraph, an exact quote from the AFI, and the blocks it applies to.
 
-3. **Complete Sheet 5**: Higher level reviewer assessment
-   - Include stratification information if applicable
-   - Add future assignment and/or developmental education recommendations if appropriate
+```
+pip install -r requirements.txt
+python build.py                        # writes _site/
+python check_quotes.py afi36-2406.pdf  # finds quotes that changed or moved
+```
 
-4. **Write the blocks the worksheet has no sheet for**: the Report sheet's instructions give the wording
-   - Stratification, for the rater and the higher level reviewer: "THIS SECTION NOT USED" if there is none
-   - Mandatory comments: the fitness assessment, and statements for commanders, military housing oversight and voting assistance officers
+GitHub Actions builds and tests all three forms on every pull request, and publishes them when a change reaches master.
 
-5. **Review the Report Sheet**: This automatically compiles all inputs into the final format
-   - Verify all information has transferred correctly
-   - Check character counts to ensure compliance with limits
+## References
 
-6. **Export**: The Report sheet assessment cells can be copied into [myEval](https://myfss.us.af.mil/USAFCommunity/s/usaf-evaluation-management) on myFSS.
+- [AFI 36-2406, Officer and Enlisted Evaluation Systems](https://static.e-publishing.af.mil/production/1/af_a1/publication/afi36-2406/afi36-2406.pdf)
+- [OPB overview (2023)](guidance/2023-opb-worksheet-overview.pdf), the source of the 350 and 250 character limits
+- [ALQ writing guide (2023)](guidance/2023-alq-writing-guide.pdf)
+- [ALQ foundational changes (2023)](guidance/2023-alq-evaluation-foundational-changes.pdf)
 
-### ✅ Key Requirements for Performance Statements
-- Must be standalone sentences
-- Must include both action and impact components
-- Must adhere to character limitations
-- Must use only approved acronyms
-- Should be specific, measurable, and relevant
+The 2023 guides still say "Inclusion & Teamwork" for what is now "Collaboration".
 
-## 📚 References and Resources
-The worksheet includes links to essential references:
-- [AFI 36-2406 (Officer and Enlisted Evaluation Systems)](https://static.e-publishing.af.mil/production/1/af_a1/publication/afi36-2406/afi36-2406.pdf)
-- [OPB Worksheet Overview](guidance/2023-opb-worksheet-overview.pdf)
-- [ALQ Writing Guide](guidance/2023-alq-writing-guide.pdf)
-- [ALQ Foundational Changes](guidance/2023-alq-evaluation-foundational-changes.pdf)
-- [ALQ Writing Guide (myFSS)](https://myfss.us.af.mil/USAFCommunity/s/knowledge-detail?pid=kA0t0000000wkx6CAA)
+## Versions
 
-The guides in `guidance/` date from 2023 and still say "Inclusion & Teamwork" for what is now "Collaboration".
+- Unreleased: web page, AI agent guide, stratification and mandatory comments, warnings, and one set of cited rules for August 2026
+- [v2025.1](../../releases/tag/v2025.1): the original spreadsheet
 
-## 👥 Contributions and Feedback
-This worksheet is maintained in this GitHub repository. Contributions, bug reports, and improvement suggestions are welcome via GitHub issues or pull requests.
+Bug reports and suggestions are welcome as GitHub issues or pull requests.
 
-## 📆 Version History
-- Unreleased: a plain-text guide for AI agents; matches AFI 36-2406 as of August 2026, including "Collaboration" (was "Inclusion & Teamwork") and the mandatory fitness comment
-- v2025.1: Initial release
-
-## 🙏 Acknowledgements
-This worksheet was developed based on official USAF documentation and community contributions to improve the evaluation process.
-
-## 🔗 Other Resources
-- [aflink](https://aflink.us/) - unCAC'd USAF Link List
-- [Narrative Buddy](https://narrative-buddy.com/) - AI-powered narrative statement writer
+See also [aflink](https://aflink.us/), Air Force links that need no CAC, and [Narrative Buddy](https://narrative-buddy.com/), an AI narrative statement writer.

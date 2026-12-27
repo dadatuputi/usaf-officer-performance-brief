@@ -1,6 +1,9 @@
 # Notes for coding agents
 
-- Helping someone write an OPB: follow `opb-agent-guide.txt`.
-- The rules are in both `opb-agent-guide.txt` (for agents) and `opb-worksheet.xlsx` (for people). Change both together.
-- The guide is `.txt` because GenAI.mil takes PDF, DOCX and TXT uploads, not Markdown or Excel. Keep it plain text.
-- Editing the workbook's design: change its XML directly. Saving it with openpyxl drops the checkboxes and print settings.
+- Helping someone write an OPB: follow https://dadatuputi.github.io/usaf-officer-performance-brief/opb-agent-guide.txt, or run `python build.py` and read `_site/opb-agent-guide.txt`.
+- `rules.toml` is the only place for a rule, a limit, a wording or a check. `build.py` makes the spreadsheet, the web page and the agent guide from it, so never edit `_site/`.
+- Every rule marked `kind = "rule"` carries its AFI 36-2406 paragraph and an exact quote. After changing one, or when a new AFI comes out, run `python check_quotes.py <the AFI PDF>`. e-Publishing blocks scripts, so download the PDF in a browser. Do not commit it.
+- The spreadsheet's formulas (`workbook.py`) and the page's script (`src/page.js`) do the same counting and checking. Change both together; `tests/` compares them.
+- `theme.toml` holds the colors of both.
+- The agent guide is plain ASCII `.txt` because GenAI.mil takes PDF, DOCX and TXT uploads, not Markdown or Excel.
+- Test: `pip install -r requirements.txt -r requirements-test.txt && python build.py && python -m pytest tests` (needs LibreOffice). `SHOTS=<folder>` saves a screenshot of every view.

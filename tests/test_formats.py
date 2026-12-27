@@ -1,0 +1,273 @@
+"""The page and the spreadsheet give the same text, counts and warnings, and the page behaves.
+
+    pip install -r requirements.txt -r requirements-test.txt
+    python build.py && python -m pytest tests
+
+Needs LibreOffice (soffice) to calculate the spreadsheet.
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import openpyxl
+import pytest
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).parents[1]
+SITE = ROOT / "_site"
+sys.path.insert(0, str(ROOT))
+import build  # noqa: E402
+
+DATA = build.load()
+BLOCKS = {block["id"]: block for block in DATA["blocks"]}
+AREAS = [key for key, block in BLOCKS.items() if block["kind"] == "area"]
+
+# Made-up officers. Each draft maps a block to its text, or an area to two statements.
+DRAFTS = {
+    "clean": {
+        "duty": "Leads a 40-person network flight.\nManages $2M in equipment.",
+        "rater_strat": "#3/7 Capts, #1/4 Flt/CCs", "hlr_strat": "THIS SECTION NOT USED",
+        "mission": ("Capt Snuffy led 12 Airmen to restore the base network in 4 hours, which kept 3 squadrons flying.", "They rebuilt the recovery plan, cutting outages by half."),
+        "people": ("", "  Capt Snuffy   mentored 5 lieutenants;\n all qualified early.  "),
+        "resources": ("THIS SECTION NOT USED", ""), "unit": ("“Quoted” words – and a dash", "x"),
+        "mandatory": "PFA: 91.7; Excellent; Exemptions: None.",
+        "hlr": "Send to Intermediate Developmental Education, then Air Staff.",
+    },
+    "breaks": {
+        "duty": "Senior leader; retirement pending. Earned an MBA, pregnant wife",
+        "rater_strat": "Top 5%/50 CGOs of the Quarter", "hlr_strat": "#1/50 as Sq CGO of the Quarter",
+        "mission": ("My #1 captain, promote now!!", "PFA 95; [NEED: result]"),
+        "people": ("Hurt in surgery, injured twice", "Finished ACSC and a master’s degree."),
+        "resources": ("a" * 200, "b" * 150), "unit": ("a" * 175, "b" * 174),
+        "mandatory": "Ratee met all command climate requirements.",
+        "hlr": "Senior Developmental Education, then senior leader. Received the medal." + "z" * 250,
+    },
+    "lookalikes": {
+        "duty": "Guided the insider sosial aide; compromoted? Bonusless topic, medalist",
+        "mission": ("Seniority rules and SOS-trained", "(ACSC)"),
+        "people": ("Senior Airman Doe and senior-airman roles", ""),
+        "mandatory": "pfa: Not Required", "rater_strat": "topmost",
+    },
+    "empty": {},
+}
+
+
+def expected(draft):
+    """The finished text, worked out here and not by either format."""
+    return {key: " ".join(" ".join(draft.get(key, "") if isinstance(draft.get(key, ""), tuple) else (draft.get(key, ""),)).split()) for key in BLOCKS}
+
+
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as play:
+        path = "/opt/pw-browsers/chromium"
+        chrome = play.chromium.launch(executable_path=path if os.path.exists(path) else None)
+        yield chrome
+        chrome.close()
+
+
+@pytest.fixture
+def page(browser):
+    context = browser.new_context(accept_downloads=True, viewport={"width": 1400, "height": 900})
+    page = context.new_page()
+    page.problems = []
+    page.on("console", lambda message: message.type in ("error", "warning") and page.problems.append(message.text))
+    page.on("pageerror", lambda error: page.problems.append(str(error)))
+    page.on("request", lambda request: request.url.startswith("http") and page.problems.append(request.url))
+    page.goto((SITE / "index.html").as_uri())
+    yield page
+    assert page.problems == []
+    context.close()
+
+
+def fill(page, draft):
+    for key, value in draft.items():
+        fields = {f"{key}-1": value[0], f"{key}-2": value[1]} if key in AREAS else {f"{key}-text": value}
+        for field, text in fields.items():
+            page.evaluate("([id, text]) => { const box = document.getElementById(id); box.value = text; box.dispatchEvent(new Event('input', { bubbles: true })); }", [field, text])
+
+
+def page_result(page):
+    return page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#report article')].map((node) => [
+        node.querySelector('[data-final]').dataset.final,
+        { text: node.querySelector('.final').textContent, count: node.querySelector('.count').textContent.split('/')[0],
+          warnings: [...node.querySelectorAll('.warnings li')].map((item) => [...item.childNodes].map((part) => part.className === 'cite' ? `(${part.textContent})` : part.textContent).join('')) }]))""")
+
+
+@pytest.fixture(scope="session")
+def sheets(tmp_path_factory):
+    """Every draft typed into a copy of the workbook and calculated by LibreOffice."""
+    folder = tmp_path_factory.mktemp("sheets")
+    for name, draft in DRAFTS.items():
+        book = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
+        for key, value in draft.items():
+            sheet = book[BLOCKS[key]["name"]]
+            cells = guide_cells()[BLOCKS[key]["name"]]
+            for cell, text in zip((cells["Statement 1"], cells["Statement 2"]) if key in AREAS else (cells["Text"],), value if key in AREAS else (value,)):
+                sheet[cell] = "'" + text if text.startswith("=") else text or None
+        book.save(folder / f"{name}.xlsx")
+    out = folder / "out"
+    subprocess.run([shutil.which("soffice"), "--headless", "--convert-to", "xlsx", "--outdir", out, *folder.glob("*.xlsx")], check=True, capture_output=True, timeout=240)
+    return {name: openpyxl.load_workbook(out / f"{name}.xlsx", data_only=True) for name in DRAFTS}
+
+
+def guide_cells():
+    """The cells the agent guide tells an agent to fill in."""
+    text = (SITE / "opb-agent-guide.txt").read_text()
+    cells = {}
+    for line in text.split("FILLING IN OPB-WORKSHEET.XLSX")[1].splitlines():
+        sheet, _, rest = line.partition(": ")
+        if sheet in {block["name"] for block in BLOCKS.values()}:
+            cells[sheet] = dict(part.rsplit(" ", 1) for part in rest.split(", "))
+    return cells
+
+
+def sheet_result(book):
+    rows = list(book["Calc"].iter_rows(min_row=2, max_row=1 + len(BLOCKS), max_col=5, values_only=True))
+    return {key: {"text": row[1] or "", "count": str(row[3]), "warnings": [line for line in (row[4] or "").split("\n") if line]} for key, row in zip(BLOCKS, rows)}
+
+
+@pytest.mark.parametrize("name", DRAFTS)
+def test_both_formats_agree(name, page, sheets):
+    fill(page, DRAFTS[name])
+    from_page, from_sheet = page_result(page), sheet_result(sheets[name])
+    assert {key: value["text"] for key, value in from_page.items()} == expected(DRAFTS[name])
+    assert from_page == from_sheet
+
+
+def test_warnings_find_what_they_should(page):
+    fill(page, DRAFTS["breaks"])
+    found = {key: " | ".join(value["warnings"]) for key, value in page_result(page).items()}
+    for key, words in {
+        "duty": ["senior", "retirement", "mba", "pregnan…", "wife"], "rater_strat": ["%", "cgo…", "of the quarter"],
+        "mission": ["#", "promot…", "!!", "pfa", "need"], "people": ["surgery", "master's"],
+        "resources": ["1 over the limit"], "mandatory": ["No fitness comment"], "hlr": ["senior", "medal", "over the limit"],
+    }.items():
+        for word in words:
+            assert word in found[key], key
+    assert found["unit"] == ""
+
+
+def test_no_false_alarms(page):
+    fill(page, DRAFTS["clean"])
+    assert all(value["warnings"] == [] for value in page_result(page).values())
+    page.evaluate("document.querySelectorAll('textarea').forEach((box) => { box.value = ''; })")
+    fill(page, DRAFTS["lookalikes"])
+    assert {key for key, value in page_result(page).items() if value["warnings"]} == {"mission"}
+
+
+def test_no_formula_errors(sheets):
+    for book in sheets.values():
+        for sheet in book:
+            for row in sheet.iter_rows(values_only=True):
+                assert not [cell for cell in row if isinstance(cell, str) and re.match(r"#(NAME|VALUE|REF|N/A|DIV)", cell)], sheet.title
+
+
+def test_order_checkbox(tmp_path):
+    book = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
+    sheet = book["Executing the Mission"]
+    cells = guide_cells()["Executing the Mission"]
+    sheet[cells["Statement 1"]], sheet[cells["Statement 2"]], sheet[cells["Statement 1 first"]] = "One.", "Two.", False
+    book.save(tmp_path / "order.xlsx")
+    subprocess.run([shutil.which("soffice"), "--headless", "--convert-to", "xlsx", "--outdir", tmp_path / "out", tmp_path / "order.xlsx"], check=True, capture_output=True, timeout=120)
+    assert sheet_result(openpyxl.load_workbook(tmp_path / "out" / "order.xlsx", data_only=True))["mission"]["text"] == "Two. One."
+
+
+def test_save_and_open_round_trip(page):
+    draft = DRAFTS["clean"] | {"duty": "Leads a flight.\nLEADING PEOPLE\nand more"}
+    fill(page, draft)
+    page.evaluate("document.getElementById('mission-1-action').value = 'Led\\nthem'; document.querySelector('[name=mission-1-qualities]').click()")
+    page.locator("#notes-needed").evaluate("(box) => { box.value = 'Ask about results'; }")
+    before = page.evaluate("read()")
+    with page.expect_download() as download:
+        page.click("#save")
+    text = Path(download.value.path()).read_text()
+    page.click("#clear")
+    assert not any(page.evaluate("read()"))
+    page.click("#open")
+    page.fill("#draft", text)
+    page.click("#open-draft")
+    after = page.evaluate("read()")
+    squeeze = lambda values: [" ".join(v.split()) if isinstance(v, str) else v for v in values]
+    # An empty first statement closes up.
+    people = [i for i, box in enumerate(page.evaluate("inputs.map((input) => input.id)")) if box in ("people-1", "people-2")]
+    before[people[0]], before[people[1]] = before[people[1]], ""
+    assert squeeze(after) == squeeze(before)
+
+
+def test_open_an_agents_answer(page):
+    fill(page, {"duty": "Keep me"})
+    page.click("#open")
+    page.fill("#draft", "nothing here")
+    page.click("#open-draft")
+    assert "No block headings" in page.text_content("#open-error")
+    page.fill("#draft", "Here is your draft:\n\n**EXECUTING THE MISSION (limit 350)**\nFirst one.\n\nSecond one.\n\n## Leading people:\nThird.\n\nSTILL NEEDED\n- result")
+    page.click("#open-draft")
+    assert page.text_content("#toast span") == "2 blocks opened"
+    result = page_result(page)
+    assert (result["mission"]["text"], result["people"]["text"], result["duty"]["text"]) == ("First one. Second one.", "Third.", "Keep me")
+    assert page.input_value("#notes-needed") == "- result"
+    page.click("#toast button")
+    assert page_result(page)["mission"]["text"] == ""
+    assert page_result(page)["duty"]["text"] == "Keep me"
+
+
+def test_wording_swap_and_copy(page):
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.click("nav a[href='#mandatory']")
+    page.click("text=PFA: Not Required")
+    page.click("text=Ratee met all command climate requirements.")
+    page.click("#mandatory [data-copy]")
+    assert page.evaluate("navigator.clipboard.readText()") == "PFA: Not Required Ratee met all command climate requirements."
+    page.click("nav a[href='#mission']")
+    page.fill("#mission-1", "One.")
+    page.fill("#mission-2", "Two.")
+    page.click("#mission [data-swap]")
+    assert page_result(page)["mission"]["text"] == "Two. One."
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("width", [1400, 768, 390, 300])
+def test_layout(browser, width, scheme):
+    context = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
+    page = context.new_page()
+    page.goto((SITE / "index.html").as_uri())
+    fill(page, DRAFTS["breaks"])
+    for view in page.evaluate("[...document.querySelectorAll('.view')].map((node) => node.id)"):
+        page.evaluate("(id) => { location.hash = id; }", view)
+        page.wait_for_selector(f"#{view}.current")
+        problems = page.evaluate("""() => {
+          const seen = (node) => node.getClientRects().length > 0;
+          const bad = [];
+          if (document.documentElement.scrollWidth > innerWidth) bad.push('page scrolls sideways');
+          for (const node of document.querySelectorAll('button, select, summary, nav a, .links a, .qualities label')) {
+            const box = node.getBoundingClientRect();
+            if (seen(node) && (box.height < 43.5 || box.width < 43.5)) bad.push(`small: ${node.textContent.trim()} ${box.width}x${box.height}`);
+          }
+          for (const node of document.querySelectorAll('main *, header *, nav *')) {
+            if (seen(node) && node.scrollWidth > node.clientWidth + 1 && node.clientWidth && getComputedStyle(node).display !== 'inline') bad.push(`clipped: ${node.tagName} ${node.textContent.trim().slice(0, 40)}`);
+          }
+          return bad;
+        }""")
+        assert problems == [], view
+        if shots := os.environ.get("SHOTS"):
+            page.screenshot(path=f"{shots}/{view}-{width}-{scheme}.png", full_page=True)
+    context.close()
+
+
+def test_guide_and_rules_match():
+    text = " ".join((SITE / "opb-agent-guide.txt").read_text(encoding="ascii").split())
+    for rule in DATA["rules"]:
+        assert " ".join(rule["text"].split()) in text, rule["id"]
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    assert html.count('<li id="rule-') == len(DATA["rules"])
+    assert max(map(len, (SITE / "opb-agent-guide.txt").read_text().splitlines())) <= 80
+
+
+def test_examples_fit_their_limits():
+    for block in DATA["blocks"]:
+        for example in block["examples"] if block["limit"] else []:
+            assert len(example) <= block["limit"], block["id"]

@@ -1,0 +1,895 @@
+# The one source for the spreadsheet, the web page and the agent guide.
+# build.py reads this file; check_quotes.py compares every quote with the AFI.
+#
+# A rule is "rule" (the AFI says it) or "advice" (good practice, not the AFI).
+# "blocks" lists the blocks that show the rule beside them; leave it out for a
+# rule that applies everywhere.
+
+[about]
+title = "Officer Performance Brief worksheet"
+edition = "AFI 36-2406, 22 August 2025, with Change 1 (27 May 2026) and AFGM2026-01 (7 August 2026)"
+checked = "27 December 2026"
+site = "https://dadatuputi.github.io/usaf-officer-performance-brief/"
+repository = "https://github.com/dadatuputi/usaf-officer-performance-brief"
+limits = "The AFI says only \"the space provided\". The 350 and 250 limits come from the 2023 OPB overview, and 450 from the original worksheet. myEval has the final say."
+scope = "Air Force officers: Regular Air Force, Reserve and Air National Guard. Not the Space Force."
+
+
+# Blocks, in the order of the form --------------------------------------------
+
+[[blocks]]
+id = "duty"
+name = "Duty description"
+author = "Rater"
+kind = "text"
+limit = 450
+cite = "Table 3.1, item 13"
+summary = "The position the officer held and the level of responsibility."
+examples = [
+  "Combat ready, worldwide deployable Lead Weapons System Officer ready to execute every mission set of the multi-role F-15E. Leads commander’s priority programs, to include standardization and evaluation, safety, security, and unit morale. Assists in execution of the daily flying operations for 75 aircrew, 20 support personnel, and 25 aircraft worth $1.4B. Executes large force integration of joint and multinational forces, ensures 24-hr operations.",
+  "Commands an 80-person combat-coded F-15E squadron, manages and executes a $107M flying hour program with 3.1K sorties & 5.1K hours and responsible for $98K annual budget. Implements combatant command’s operational plans and requirements; responsible for readiness and execution of daily flying operations for 60 aircrew, 20 support personnel, and 25 aircraft worth $1.4B. Combat fighter pilot qualified to evaluate and lead all F-15E mission sets.",
+]
+examples_from = "Table 3.1, item 13"
+
+[[blocks]]
+id = "rater_strat"
+name = "Rater stratification"
+author = "Rater"
+kind = "stratification"
+cite = "Table 3.1, item 14"
+summary = "The officer's rank among peers, if the rater gives one."
+phrases = ["THIS SECTION NOT USED", "THE RATER IS ALSO THE HLR"]
+examples = ["#3/7 Lt Cols, #2/5 Sq/CCs"]
+examples_from = "Table 3.1, item 14"
+
+[[blocks]]
+id = "mission"
+name = "Executing the Mission"
+author = "Rater"
+kind = "area"
+limit = 350
+cite = "Para 1.6.3.12.1"
+summary = "Effectively uses knowledge, initiative, and adaptability to produce timely, high quality/quantity results to positively impact the mission."
+examples = ["Matt executed the Wing’s high-visibility, “no fail” 400-member AGILE LION exercise that set a new AF-level precedent for successful agile combat employment. As the lead planner for Operation RED FLAG and RAZOR TALON, he led the integration of 8 wings, 15 aircraft, and 30 pilots enabling 1K missions thus increasing coalition force lethality."]
+examples_from = "sample OPB"
+
+[[blocks.qualities]]
+name = "Job Proficiency"
+definition = "Demonstrates knowledge and professional skill in assigned duties, achieving positive results and impact in support of the mission."
+verbs = "mastered, executed, implemented, orchestrated, streamlined, optimized, expedited, facilitated, commanded, navigated, troubleshot, diagnosed, deployed, engineered, coordinated, operated, cultivated, maintained, refined, overhauled, revitalized, revolutionized, spearheaded, administered, calibrated, validated, synthesized, expertly managed, precisely executed, systematically resolved"
+
+[[blocks.qualities]]
+name = "Initiative"
+definition = "Assesses and takes independent or directed action to complete a task or mission that influences the mission or organization."
+verbs = "championed, launched, catalyzed, spearheaded, instigated, originated, established, instituted, forged, cultivated, activated, mobilized, engineered, conceived, inaugurated, initiated, accelerated, generated, devised, formulated, pioneered, orchestrated, propelled, revolutionized, innovated, expedited, strategized, visualized, anticipated"
+
+[[blocks.qualities]]
+name = "Adaptability"
+definition = "Adjusts to changing conditions, to include plans, information, processes, requirements, and obstacles in accomplishing the mission."
+verbs = "recalibrated, pivoted, realigned, restructured, reengineered, reformulated, transformed, integrated, incorporated, adjusted, maneuvered, navigated, overcome, reconciled, harmonized, accommodated, modified, redirected, reprioritized, reconfigured, revamped, diversified, synchronized, transitioned, repurposed, reimagined, reoriented, redeployed"
+
+[[blocks]]
+id = "people"
+name = "Leading People"
+author = "Rater"
+kind = "area"
+limit = 350
+cite = "Para 1.6.3.12.2"
+summary = "Fosters cohesive teams, effectively communicates, and uses emotional intelligence to take care of people and accomplish the mission."
+examples = ["Matt led a 50-member joint all domain operation-large force exercise that provided exposure to joint assets worth $185M and increased the squadron's understanding of strategic operations. He also developed agile Combat Employment operations and maintenance training for 350 personnel elevating squadron readiness and resiliency for major operations."]
+examples_from = "sample OPB"
+
+[[blocks.qualities]]
+name = "Collaboration"
+definition = "Works with others to achieve shared objectives and complete tasks or missions as a cohesive unit."
+verbs = "unified, fostered, integrated, cultivated, harmonized, synchronized, galvanized, cohesively aligned, coalitioned, marshalled, assembled, consolidated, orchestrated, solidified, interconnected, partnered, collaborated, mobilized, coordinated, facilitated, coalesced, amalgamated, bonded, united, rallied, converged, synergized, interwoven, networked, collectively empowered"
+
+[[blocks.qualities]]
+name = "Emotional Intelligence"
+definition = "Exercises self-awareness, manages their own emotions effectively, demonstrates an understanding of others’ emotions, and appropriately manages relationships."
+verbs = "calibrated, discerned, navigated, modulated, attuned, harmonized, resonated, perceived, intuited, balanced, mediated, empathized, nuanced, deescalated, regulated, centered, stabilized, mitigated, exhibited sensitivity, demonstrated awareness, thoughtfully engaged, diplomatically resolved, perceptively addressed, mindfully navigated, deftly handled, intuitively recognized, precisely gauged, adeptly diffused"
+
+[[blocks.qualities]]
+name = "Communication"
+definition = "Articulates information in a clear and timely manner, both verbally and non-verbally, through active listening and messaging tailored to the appropriate audience."
+verbs = "articulated, conveyed, disseminated, clarified, elucidated, distilled, briefed, formulated, crafted, translated, channeled, transmitted, relayed, communicated, precisely conveyed, effectively delivered, succinctly presented, clearly expressed, cogently explained, eloquently stated, thoroughly documented, tactfully addressed, actively listened, deftly negotiated, skillfully debated, systematically informed, strategically messaged, advocated"
+
+[[blocks]]
+id = "resources"
+name = "Managing Resources"
+author = "Rater"
+kind = "area"
+limit = 350
+cite = "Para 1.6.3.12.3"
+summary = "Manages assigned resources effectively and takes responsibility for actions/behaviors to maximize organizational performance."
+examples = ["Lt Col Doe oversaw maintenance and operations reorganization within 6 months, results saved 360 workhours weekly and increased sortie generation by 10%. Additionally, Matt stood-up wing’s first fighter generation squadron 4 months early, overcoming maintainer shortage and enabling 3,100 sorties, 5,100 flying hours, and $107M flying-hour program."]
+examples_from = "sample OPB"
+
+[[blocks.qualities]]
+name = "Stewardship"
+definition = "Demonstrates responsible management of assigned resources, which may include time, equipment, people, funds, and/or facilities."
+verbs = "optimized, maximized, conserved, allocated, prioritized, economized, streamlined, safeguarded, preserved, leveraged, fortified, consolidated, orchestrated, synchronized, rationalized, enhanced, mobilized, administered, deployed, distributed, strategically invested, efficiently managed, methodically tracked, systematically controlled, judiciously allocated, prudently governed, expertly balanced, budgeted, maintained"
+
+[[blocks.qualities]]
+name = "Accountability"
+definition = "Takes responsibility for the actions and behaviors of self and/or team; demonstrates reliability and transparency."
+verbs = "validated, authenticated, verified, substantiated, monitored, audited, evaluated, assessed, ensured, enforced, guaranteed, warranted, certified, confirmed, established, secured, documented, tracked, maintained, upheld, fulfilled, honored, executed, delivered, assumed responsibility, demonstrated integrity, consistently met, systematically documented, reliably executed, transparently reported, thoroughly reviewed, supervised"
+
+[[blocks]]
+id = "unit"
+name = "Improving the Unit"
+author = "Rater"
+kind = "area"
+limit = 350
+cite = "Para 1.6.3.12.4"
+summary = "Demonstrates critical thinking and fosters innovation to find creative solutions and improve mission execution."
+examples = ["Matt overhauled squadron’s inspection program, eliminated over 100 workhours with reorganization, improved the unit’s quality of life, and saved $50K. He revolutionized COVID-19 operations setting an ACC benchmark for record low number of cases that saved 200 work hours, $73K for 68 Airmen, and maintained 100% squadron combat readiness."]
+examples_from = "sample OPB"
+
+[[blocks.qualities]]
+name = "Decision Making"
+definition = "Makes well-informed, effective, and timely decisions under one’s control that weigh constraints, risks, and benefits."
+verbs = "analyzed, assessed, evaluated, discerned, deliberated, determined, resolved, formulated, calculated, synthesized, scrutinized, weighed, judged, deduced, concluded, navigated, adjudicated, arbitrated, diagnosed, triangulated, systematically examined, strategically identified, methodically prioritized, judiciously selected, decisively implemented, precisely calibrated, comprehensively vetted, adeptly balanced, definitively resolved"
+
+[[blocks.qualities]]
+name = "Innovation"
+definition = "Thinks creatively about different ways to solve problems, implements improvements, and demonstrates calculated risk-taking."
+verbs = "pioneered, revolutionized, transformed, reimagined, engineered, conceptualized, designed, devised, formulated, generated, ideated, crafted, constructed, fashioned, architected, invented, reengineered, revitalized, rejuvenated, reconceptualized, disrupted, ingeniously solved, creatively approached, strategically reimagined, boldly reinvented, deftly redesigned, inventively optimized, intelligently streamlined, enhanced"
+
+[[blocks]]
+id = "mandatory"
+name = "Mandatory comments"
+author = "Rater"
+kind = "text"
+limit = 350
+cite = "Table 3.1, item 19"
+summary = "Fitness for every officer. Command climate, housing and voting for the officers they apply to."
+phrases = [
+  "PFA: [score]; [category]; Exemptions: [components or None]",
+  "PFA: Required - Not Current",
+  "PFA: Not Required",
+  "PFA: Medical Restriction",
+  "/ CFT: [score]; [category]; Exemptions: [components or None]",
+  "Ratee met all command climate requirements.",
+  "Ratee did not meet all command climate requirements.",
+  "The Ratee exercised effective oversight of military privatized housing.",
+  "The Ratee was not effective in oversight of military privatized housing.",
+]
+examples = ["PFA: 91.7; Excellent; Exemptions: None."]
+examples_from = "Table 3.1, item 19"
+
+[[blocks]]
+id = "hlr_strat"
+name = "HLR stratification"
+author = "HLR"
+kind = "stratification"
+cite = "Table 3.1, item 24"
+summary = "The officer's rank among peers, if the higher level reviewer (HLR) gives one."
+phrases = ["THIS SECTION NOT USED"]
+examples = ["#5/36 Lt Cols, #4/21 Sq/CCs"]
+examples_from = "Table 3.1, item 24"
+
+[[blocks]]
+id = "hlr"
+name = "HLR assessment"
+author = "HLR"
+kind = "text"
+limit = 250
+cite = "Table 3.1, item 26"
+summary = "The higher level reviewer's overall assessment, with an assignment or developmental education recommendation if there is one."
+phrases = ["THIS SECTION NOT USED"]
+examples = ["Combat-proven commander; Matt decisively led my premier fighter squadron through Russia deployment. Following Senior Developmental Education, Matt needs to command a group."]
+examples_from = "sample OPB"
+
+
+# Rules -----------------------------------------------------------------------
+
+# Statements
+
+[[rules]]
+id = "statement"
+group = "Statements"
+kind = "rule"
+text = "Write at least one performance statement: a standalone sentence with the officer's action and its impact, result or outcome."
+cite = "Para 1.3.3.2"
+quote = "A performance statement is a standalone sentence that must include two elements: 1) the behavior or action taken by an Airman; and 2) the impact, results, or outcome of that behavior or action."
+blocks = ["mission", "people", "resources", "unit", "hlr"]
+
+[[rules]]
+id = "not-used"
+group = "Statements"
+kind = "rule"
+text = "THIS SECTION NOT USED may stand in for a performance statement."
+cite = "Para 1.3.3.2"
+quote = "“THIS SECTION NOT USED,” may be used as a performance statement."
+blocks = ["mission", "people", "resources", "unit", "hlr"]
+
+[[rules]]
+id = "white-space"
+group = "Statements"
+kind = "rule"
+text = "White space is authorized, so a short block can stay short."
+cite = "Para 1.3.3.2"
+quote = "White space is authorized."
+
+[[rules]]
+id = "what-and-how"
+group = "Statements"
+kind = "rule"
+text = "Give clear examples of both what was done and how it was done."
+cite = "Para 1.6.3.12"
+quote = "raters must provide clear examples that illustrate both achieved objectives (what was done) and demonstrated competencies (how it was done)"
+blocks = ["mission", "people", "resources", "unit"]
+
+[[rules]]
+id = "emphasis"
+group = "Statements"
+kind = "rule"
+text = "Use no underline, bold, capitals or repeated exclamation marks for emphasis."
+cite = "Para 1.3.4"
+quote = "Do not underline, capitalize, or use bold print, unusual fonts or characters, multiple exclamation marks, or headings to emphasize comments"
+
+[[rules]]
+id = "acronyms"
+group = "Statements"
+kind = "rule"
+text = "Use only acronyms on the approved list: https://www.afpc.af.mil/Career-Management/Acronyms/"
+cite = "Para 1.3.6.2"
+quote = "Limit the use of acronyms and abbreviations."
+
+[[rules]]
+id = "nicknames"
+group = "Statements"
+kind = "rule"
+text = "A nickname must be a form of the officer's name. Call signs and code names are not authorized."
+cite = "Para 1.3.6.1"
+quote = "Call signs and code names are not authorized."
+
+[[rules]]
+id = "gob"
+group = "Statements"
+kind = "rule"
+text = "For a Reserve colonel in a general officer billet, say that the officer \"continues in\" or should \"leave\" the position."
+cite = "Table 3.1, item 16"
+quote = "include a mandatory statement that the officer “continues in” or “leave” the general officer position."
+blocks = ["people"]
+
+[[rules]]
+id = "chaplain"
+group = "Statements"
+kind = "rule"
+text = "For a chaplain, write from a ministry-centric perspective."
+cite = "Table 3.1, items 15 to 18 and 26"
+quote = "Chaplain evaluators will write performance statements from a ministry-centric perspective"
+
+[[rules]]
+id = "two-or-three"
+group = "Statements"
+kind = "advice"
+text = "Two or three statements fit an area."
+cite = "2023 OPB overview"
+blocks = ["mission", "people", "resources", "unit"]
+
+[[rules]]
+id = "subject"
+group = "Statements"
+kind = "advice"
+text = "Give each statement a subject: the officer's grade and name first, then the name or a pronoun."
+
+[[rules]]
+id = "once"
+group = "Statements"
+kind = "advice"
+text = "Use each accomplishment once, in the area where it is strongest."
+blocks = ["mission", "people", "resources", "unit"]
+
+# Duty description
+
+[[rules]]
+id = "duty-specific"
+group = "Duty description"
+kind = "rule"
+text = "Be specific: level of responsibility, people supervised, dollar value of resources and projects."
+cite = "Table 3.1, item 13"
+quote = "Be specific—include level of responsibility, number of people supervised, dollar value of resources accountable for/projects managed, etc."
+blocks = ["duty"]
+
+[[rules]]
+id = "duty-plain"
+group = "Duty description"
+kind = "rule"
+text = "Use plain English, without jargon or topical references."
+cite = "Table 3.1, item 13"
+quote = "Make it clear; use plain English."
+blocks = ["duty"]
+
+[[rules]]
+id = "duty-previous"
+group = "Duty description"
+kind = "rule"
+text = "Mention an earlier job in the period only if it affects the evaluation."
+cite = "Table 3.1, item 13"
+quote = "Previous jobs held during the reporting period may be mentioned only if it impacts the evaluation."
+blocks = ["duty"]
+
+[[rules]]
+id = "duty-deployed"
+group = "Duty description"
+kind = "rule"
+text = "For a 365-day extended deployment, use the TDY duty description."
+cite = "Table 3.1, item 13"
+quote = "365-day extended deployments will use the TDY duty description."
+blocks = ["duty"]
+
+[[rules]]
+id = "duty-commander"
+group = "Duty description"
+kind = "rule"
+text = "For a commander, include the total force assigned. A short description of the unit's missions may follow."
+cite = "Table 3.1, item 13"
+quote = "Commander’s duty description will include the total force (RegAF, ANG, AFR, and USSF) assigned."
+blocks = ["duty"]
+
+[[rules]]
+id = "duty-wing"
+group = "Duty description"
+kind = "rule"
+text = "For a colonel in a wing equivalent position designated by the Chief of Staff, start with \"wing Equivalent\"."
+cite = "Table 3.1, item 13"
+quote = "include “wing Equivalent” up front at the first item in the duty description."
+blocks = ["duty"]
+
+# Stratification
+
+[[rules]]
+id = "strat-optional"
+group = "Stratification"
+kind = "rule"
+text = "Stratification is optional. Enter THIS SECTION NOT USED if there is none."
+cite = "Para 3.15.3"
+quote = "Stratification statements, when authorized, are not mandatory"
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-single"
+group = "Stratification"
+kind = "rule"
+text = "If the rater is also the HLR, the rater's block says THE RATER IS ALSO THE HLR and any stratification goes in the HLR's block."
+cite = "Table 3.1, item 14"
+quote = "Single evaluators: If rater is also the HLR, enter the statement, “THE RATER IS ALSO THE HLR” in the rater’s stratification block."
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-form"
+group = "Stratification"
+kind = "rule"
+text = "Write whole numbers over the size of an authorized peer group, never a percentage."
+cite = "Para 3.15.7"
+quote = "stratification statements must be written in whole number quantitative terms (numerator over denominator) based on authorized peer groups"
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-order"
+group = "Stratification"
+kind = "rule"
+text = "Grade comes first, then at most one more, such as \"#3/7 Lt Cols, #2/5 Sq/CCs\"."
+cite = "Para 3.15.7.2"
+quote = "the primary stratification must be written first, followed by the secondary stratification."
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-select"
+group = "Stratification"
+kind = "rule"
+text = "For a promotion select in the Regular Air Force or Reserve, use the duty position alone, with no grade."
+cite = "Para 3.15.7.3"
+quote = "may be stratified using the secondary duty position stratification only without first using a primary stratification"
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-same-grade"
+group = "Stratification"
+kind = "rule"
+text = "If the officer and the rater hold the same grade, the HLR may use the duty position alone."
+cite = "Para 3.15.7.4.2"
+quote = "the HLR has the option to stratify the ratee using the secondary duty position stratification only"
+blocks = ["hlr_strat"]
+
+[[rules]]
+id = "strat-hlr-count"
+group = "Stratification"
+kind = "rule"
+text = "The HLR's peer group is no larger than the number of evaluations the HLR signs on that closeout date."
+cite = "Para 3.15.7.4.1"
+quote = "may not exceed the number of evaluations signed by the HLR on that specific SCOD."
+blocks = ["hlr_strat"]
+
+[[rules]]
+id = "strat-quote"
+group = "Stratification"
+kind = "rule"
+text = "A quote may come only from someone between the rater and the HLR, word for word, and replaces the evaluator's own."
+cite = "Para 3.15.6.7.6"
+quote = "A rater or HLR may use either their own stratification or a quoted stratification, but not both."
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-qualifiers"
+group = "Stratification"
+kind = "rule"
+text = "Add no qualifiers, such as \"in first year\" or \"new\"."
+cite = "Para 3.15.6.9"
+quote = "qualifiers/descriptors are not authorized in any stratification statement"
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-groups"
+group = "Stratification"
+kind = "rule"
+text = "Company grade and field grade officers are not authorized peer groups."
+cite = "Para 3.15.6.1"
+quote = "are not authorized peer groups for primary or secondary stratification purposes."
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-awards"
+group = "Stratification"
+kind = "rule"
+text = "Do not stratify on an award."
+cite = "Para 3.15.6.3"
+quote = "Stratification statements based on awards are not authorized"
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-o1"
+group = "Stratification"
+kind = "rule"
+text = "Second lieutenants are not stratified."
+cite = "Para 3.15.6.4"
+quote = "Stratification statements for warrant officers 1 (WO1s) and second lieutenants (O-1s) are prohibited."
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-fitness"
+group = "Stratification"
+kind = "rule"
+text = "An officer whose fitness is \"Required - Not Current\" or \"Unsatisfactory\" is not stratified."
+cite = "Para 3.15.6.10"
+quote = "are not authorized to be considered for stratification."
+blocks = ["rater_strat", "hlr_strat"]
+
+[[rules]]
+id = "strat-place"
+group = "Stratification"
+kind = "rule"
+text = "Keep every ranking in the stratification blocks, including hints such as \"my #1\"."
+cite = "Para 3.15.4"
+quote = "Stratification statements are only authorized within the designated stratification sections"
+
+# Mandatory comments
+
+[[rules]]
+id = "fitness"
+group = "Mandatory comments"
+kind = "rule"
+text = "Fitness is required on every OPB: the most recent, current score, category and exemptions."
+cite = "Para 1.4.10.1"
+quote = "The rater will document the ratee’s most recent and current official fitness assessment score on all OPBs and EPBs."
+blocks = ["mandatory"]
+
+[[rules]]
+id = "fitness-exempt"
+group = "Mandatory comments"
+kind = "rule"
+text = "For a full exemption, write only the standard term, never a diagnosis or condition."
+cite = "Para 1.4.10.1.2"
+quote = "may not reference any diagnosis, symptoms, treatment, or underlying personal condition."
+blocks = ["mandatory"]
+
+[[rules]]
+id = "fitness-cft"
+group = "Mandatory comments"
+kind = "rule"
+text = "Designated combat-related specialties add the combat field test (CFT) result."
+cite = "Para 1.4.10.1.4"
+quote = "will have both their most recent and current Air Force physical fitness assessment and combat field test (CFT) results documented"
+blocks = ["mandatory"]
+
+[[rules]]
+id = "climate"
+group = "Mandatory comments"
+kind = "rule"
+text = "A commander at any point in the period needs one of the command climate sentences. The rater decides which."
+cite = "Para 1.9.1"
+quote = "If a ratee is or was a commander at any point in the rating period, the evaluation will require a mandatory statement"
+blocks = ["mandatory"]
+
+[[rules]]
+id = "housing"
+group = "Mandatory comments"
+kind = "rule"
+text = "Oversight of military housing needs one of the housing sentences. The rater decides which."
+cite = "Table 3.1, item 19"
+quote = "“The Ratee exercised effective oversight of military privatized housing.” Or “The Ratee was not effective in oversight of military privatized housing.”"
+blocks = ["mandatory"]
+
+[[rules]]
+id = "voting"
+group = "Mandatory comments"
+kind = "rule"
+text = "A voting assistance officer needs a comment on that duty."
+cite = "Para 1.9.3"
+quote = "a comment relating to the performance of the member in these duties is required."
+blocks = ["mandatory"]
+
+[[rules]]
+id = "unique"
+group = "Mandatory comments"
+kind = "rule"
+text = "A commander, housing overseer or voting assistance officer also needs a unique performance statement on that duty."
+cite = "Table 3.1, item 19"
+quote = "Rater must also include a unique performance statement(s)."
+blocks = ["mandatory"]
+
+[[rules]]
+id = "fitness-place"
+group = "Mandatory comments"
+kind = "rule"
+text = "Keep fitness results out of every other block. Work on a unit fitness program may go in a performance area."
+cite = "Para 1.4.10.1.5"
+quote = "Fitness assessment scores, categories, and exemption status will only be documented in the mandatory comments section of the OPB and EPB."
+
+# Recommendations
+
+[[rules]]
+id = "hlr-only"
+group = "Recommendations"
+kind = "rule"
+text = "Only the HLR may recommend an assignment or developmental education."
+cite = "Para 3.16.3"
+quote = "Only HLRs are authorized to make assignment and DE/OPME recommendations."
+blocks = ["hlr"]
+
+[[rules]]
+id = "de-terms"
+group = "Recommendations"
+kind = "rule"
+text = "Name the level only (PDE, IDE or SDE), never a school."
+cite = "Para 3.16.3.4.5"
+quote = "HLRs cannot recommend officers for specific schools, including “Joint DE.” Only the terms “PDE,” “IDE,” and “SDE” are authorized."
+blocks = ["hlr"]
+
+[[rules]]
+id = "next-assignment"
+group = "Recommendations"
+kind = "rule"
+text = "Recommend nothing beyond the next assignment."
+cite = "Para 3.16.3.3"
+quote = "Anything beyond the next assignment would be mapping out a career or making an implied promotion statement."
+blocks = ["hlr"]
+
+[[rules]]
+id = "promotion"
+group = "Recommendations"
+kind = "rule"
+text = "Make no promotion statement and no reference to a higher grade or position."
+cite = "Para 3.16.1"
+quote = "Promotion statements or reference to grades and/or positions higher than the ratee holds are prohibited."
+blocks = ["hlr"]
+
+[[rules]]
+id = "senior"
+group = "Recommendations"
+kind = "rule"
+text = "Do not use \"Senior\" for colonel selects and below."
+cite = "Para 3.16.1.3"
+quote = "The term “Senior” on officer evaluations is prohibited for colonel selects and below."
+blocks = ["hlr"]
+
+# Leave out
+
+[[rules]]
+id = "education"
+group = "Leave out"
+kind = "rule"
+text = "Schools, professional military education and advanced degrees, finished or under way."
+cite = "Para 3.16.2"
+quote = "Comments on officer evaluations regarding completion of, or enrollment in, Developmental Education (DE)/OPME (in residence or non-residence) and Advanced Academic Degree (AAD) education are prohibited."
+
+[[rules]]
+id = "classified"
+group = "Leave out"
+kind = "rule"
+text = "Classified information."
+cite = "Para 1.12.1.1"
+quote = "Do not enter classified information in any section of the form."
+
+[[rules]]
+id = "medical"
+group = "Leave out"
+kind = "rule"
+text = "Medical conditions, treatment and diagnosis."
+cite = "Para 1.12.1.6"
+quote = "Comments pertaining to the medical condition, treatment, or diagnosis are prohibited."
+
+[[rules]]
+id = "family"
+group = "Leave out"
+kind = "rule"
+text = "Marital status and family activities."
+cite = "Para 1.12.2.2"
+quote = "Do not consider or include information (either positive or negative) regarding the member’s marital status"
+
+[[rules]]
+id = "demographic"
+group = "Leave out"
+kind = "rule"
+text = "Age, race, ethnicity, religion, sex and other personal characteristics."
+cite = "Para 1.12.9"
+quote = "Demographic diversity information identifying inherent or socially defined personal characteristics such as age, race/ethnicity, religion, sex, socioeconomic status, family status, disability, and geographic origin will not be considered."
+
+[[rules]]
+id = "period"
+group = "Leave out"
+kind = "rule"
+text = "Anything outside the rating period, unless para 1.12.3.3 allows it."
+cite = "Para 1.12.3.1"
+quote = "Do not comment on duty history or performance outside the current reporting period"
+
+[[rules]]
+id = "previous"
+group = "Leave out"
+kind = "rule"
+text = "Comments from earlier evaluations."
+cite = "Para 1.12.3.2"
+quote = "Comments from previous evaluations are prohibited"
+
+[[rules]]
+id = "feedback"
+group = "Leave out"
+kind = "rule"
+text = "Performance feedback sessions."
+cite = "Para 1.12.8"
+quote = "Evaluators may not refer to performance feedback sessions in any area of the performance evaluation"
+
+[[rules]]
+id = "decorations"
+group = "Leave out"
+kind = "rule"
+text = "A medal not approved or presented in the period. Other awards may be mentioned."
+cite = "Para 1.12.5"
+quote = "Only include those decorations approved or presented during the reporting period."
+
+[[rules]]
+id = "separation"
+group = "Leave out"
+kind = "rule"
+text = "Separation, retirement or transfer to the Reserve."
+cite = "Para 3.16.5"
+quote = "Comments referring to separation, retirement, or transfer to reserve status are prohibited."
+
+[[rules]]
+id = "bonus"
+group = "Leave out"
+kind = "rule"
+text = "A decision to take or decline a retention bonus."
+cite = "Para 3.16.4"
+quote = "Comments on an officer's decision to accept or decline retention bonus pay (e.g., aviation bonus, officer retention bonus) are prohibited."
+
+[[rules]]
+id = "civilian"
+group = "Leave out"
+kind = "rule"
+text = "Civilian jobs, unless directly related to the military position and performance."
+cite = "Para 3.16.6"
+quote = "Comments about civil service jobs or other civilian occupations are prohibited unless it directly relates to the military position and their military performance."
+
+[[rules]]
+id = "cfc"
+group = "Leave out"
+kind = "rule"
+text = "Combined Federal Campaign goals or amounts."
+cite = "Para 1.12.6"
+quote = "Comments pertaining to met/exceeded goals or collected dollar amount (Example: 100% contact, $15K raised, 500 contacted) are prohibited."
+
+# Get help
+
+[[rules]]
+id = "misconduct"
+group = "Get help"
+kind = "rule"
+text = "Misconduct, an open investigation or a punishment: ask the staff judge advocate before writing about it."
+cite = "Para 1.12.4.4.4"
+quote = "Evaluators should consult the servicing staff judge advocate or local personnel advisors for questions regarding the appropriateness of including comments about misconduct"
+
+[[rules]]
+id = "referral"
+group = "Get help"
+kind = "rule"
+text = "Fitness \"Required - Not Current\" or \"Unsatisfactory\": see the referral procedures. In the Reserve, referral is the commander's choice."
+cite = "Para 1.4.10.2"
+quote = "see paragraph 1.11 for referral procedures."
+blocks = ["mandatory"]
+
+[[rules]]
+id = "advisor"
+group = "Get help"
+kind = "rule"
+text = "If the last evaluator is not an Air Force member or civilian, an Air Force advisor is needed."
+cite = "Para 1.6.7.4.1"
+quote = "When the final evaluator on an evaluation or TR is not an Air Force military member or civilian employee, an Air Force advisor will be designated"
+
+
+# Checks ----------------------------------------------------------------------
+# A check looks for words in a block and names the rule behind it. It finds
+# what may break a rule, not every break.
+#   "word"   the whole word or phrase        "word*"  words that start this way
+#   "=text"  these exact characters          missing = true: warn when absent
+# "allow" lists phrases to ignore. "only" or "except" limits the blocks.
+
+[[checks]]
+id = "need"
+text = "Missing fact"
+words = ["=[need", "=[score]", "=[category]", "=[components"]
+
+[[checks]]
+id = "ranking"
+text = "Ranking outside a stratification block"
+rule = "strat-place"
+words = ["=#", "number one", "no. 1", "top performer*", "my best", "top 1*", "top 2*", "top 3*", "top 5*"]
+except = ["rater_strat", "hlr_strat"]
+
+[[checks]]
+id = "strat-percent"
+text = "Percentage"
+rule = "strat-form"
+words = ["=%", "top"]
+only = ["rater_strat", "hlr_strat"]
+
+[[checks]]
+id = "strat-group"
+text = "Peer group not authorized"
+rule = "strat-groups"
+words = ["cgo*", "fgo*"]
+only = ["rater_strat", "hlr_strat"]
+
+[[checks]]
+id = "strat-award"
+text = "Award in a stratification"
+rule = "strat-awards"
+words = ["of the quarter", "of the year", "of the month"]
+only = ["rater_strat", "hlr_strat"]
+
+[[checks]]
+id = "no-fitness"
+text = "No fitness comment"
+rule = "fitness"
+words = ["=pfa:"]
+missing = true
+only = ["mandatory"]
+
+[[checks]]
+id = "fitness"
+text = "Fitness result outside the mandatory comments"
+rule = "fitness-place"
+words = ["pfa", "cft", "pt test*", "fitness assessment*", "fitness test*", "fitness score*"]
+except = ["mandatory"]
+
+[[checks]]
+id = "promotion"
+text = "Promotion hint"
+rule = "promotion"
+words = ["promot*", "next grade", "next rank", "higher grade", "higher rank", "below the zone", "future general", "future colonel", "general officer potential"]
+
+[[checks]]
+id = "senior"
+text = "Higher grade hint"
+rule = "senior"
+words = ["senior"]
+allow = ["senior developmental education", "senior airman", "senior airmen", "senior master sergeant", "senior master sergeants", "senior chaplain"]
+
+[[checks]]
+id = "recommend"
+text = "Recommendation outside the HLR assessment"
+rule = "hlr-only"
+words = ["pde", "ide", "sde", "developmental education", "next assignment", "recommend for", "recommended for"]
+except = ["hlr"]
+
+[[checks]]
+id = "education"
+text = "School or degree"
+rule = "education"
+words = ["master's", "masters degree", "doctorate", "phd", "ph.d", "mba", "sos", "acsc", "awc", "saasp", "pme", "opme", "jpme*", "squadron officer school", "air command and staff college", "air war college", "distinguished graduate"]
+
+[[checks]]
+id = "medical"
+text = "Medical information"
+rule = "medical"
+words = ["surgery", "surgeries", "injur*", "diagnos*", "illness*", "pregnan*", "hospitalized", "medical condition*"]
+
+[[checks]]
+id = "family"
+text = "Family or marital status"
+rule = "family"
+words = ["wife", "husband", "spouse", "married", "marriage", "divorce*", "single parent", "his family", "her family", "their family"]
+
+[[checks]]
+id = "separation"
+text = "Separation or retirement"
+rule = "separation"
+words = ["retiring", "retirement", "will retire", "separating", "separation from"]
+
+[[checks]]
+id = "bonus"
+text = "Bonus"
+rule = "bonus"
+words = ["bonus", "bonuses"]
+
+[[checks]]
+id = "medal"
+text = "Medal, unless approved or presented in the period"
+rule = "decorations"
+words = ["medal", "medals"]
+
+[[checks]]
+id = "feedback"
+text = "Feedback session"
+rule = "feedback"
+words = ["feedback session*"]
+
+[[checks]]
+id = "previous"
+text = "Earlier evaluation"
+rule = "previous"
+words = ["last opb", "last opr", "previous opb", "previous opr", "previous evaluation*"]
+
+[[checks]]
+id = "misconduct"
+text = "Misconduct or investigation"
+rule = "misconduct"
+words = ["article 15", "reprimand*", "court-martial*", "under investigation", "acquitted"]
+
+[[checks]]
+id = "cfc"
+text = "Combined Federal Campaign"
+rule = "cfc"
+words = ["combined federal campaign", "cfc"]
+
+[[checks]]
+id = "emphasis"
+text = "Exclamation marks"
+rule = "emphasis"
+words = ["=!!"]
+
+
+# Sources ---------------------------------------------------------------------
+
+[[sources]]
+name = "AFI 36-2406, Officer and Enlisted Evaluation Systems"
+url = "https://static.e-publishing.af.mil/production/1/af_a1/publication/afi36-2406/afi36-2406.pdf"
+note = "The governing instruction. It wins over everything here."
+
+[[sources]]
+name = "Approved acronyms and abbreviations"
+url = "https://www.afpc.af.mil/Career-Management/Acronyms/"
+note = "The only acronyms an OPB may use."
+
+[[sources]]
+name = "myEval"
+url = "https://myfss.us.af.mil/USAFCommunity/s/usaf-evaluation-management"
+note = "Where the OPB is entered, routed and signed. Needs a CAC."
+
+[[sources]]
+name = "OPB overview (2023)"
+url = "https://github.com/dadatuputi/usaf-officer-performance-brief/blob/master/guidance/2023-opb-worksheet-overview.pdf"
+note = "The source of the 350 and 250 character limits."
+
+[[sources]]
+name = "ALQ writing guide (2023)"
+url = "https://github.com/dadatuputi/usaf-officer-performance-brief/blob/master/guidance/2023-alq-writing-guide.pdf"
+note = "Examples of statements at each level. It says \"Inclusion & Teamwork\" for what is now \"Collaboration\"."
+
+[[sources]]
+name = "ALQ foundational changes (2023)"
+url = "https://github.com/dadatuputi/usaf-officer-performance-brief/blob/master/guidance/2023-alq-evaluation-foundational-changes.pdf"
+note = "Why the Air Force moved from bullets to performance statements."
