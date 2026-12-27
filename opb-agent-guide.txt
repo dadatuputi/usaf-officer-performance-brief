@@ -14,8 +14,8 @@ STEPS FOR THE AGENT
    the officer, the rater or the higher level reviewer (HLR), and whether the
    officer was a commander, voting assistance officer or had oversight of
    military housing in the period. If so, ask for the rater's finding (see
-   Mandatory comments) and what the officer did in that duty. Then ask for notes, bullets or award
-   packages covering the period.
+   Mandatory comments) and what the officer did in that duty. Then ask for
+   notes, bullets or award packages covering the period.
 3. Sort every fact the user gave: one performance area below, another block, or
    LEFT OUT with the rule that bars it (such as surgery: medical). Show the
    sorting, and name any area with nothing in it. Draft from it alone.
