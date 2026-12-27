@@ -1,14 +1,15 @@
 # One look for the web page and the spreadsheet. The spreadsheet uses "light".
+# The blues and grays follow the myEval page.
 
 [light]
-chrome = "#e3e7ed"
+chrome = "#dfe2e6"
 well = "#ffffff"
-ink = "#14181f"
+ink = "#09293b"
 muted = "#4b5563"
 line = "#aeb8c6"
-bar = "#12294d"
+bar = "#024883"
 on_bar = "#ffffff"
-accent = "#1a4f94"
+accent = "#1d62b5"
 on_accent = "#ffffff"
 input = "#eaf1fc"
 rule = "#e9f3e4"
@@ -22,7 +23,7 @@ well = "#1c1e22"
 ink = "#f1f3f6"
 muted = "#b9c1cc"
 line = "#5c6572"
-bar = "#0f1a2c"
+bar = "#0a2f52"
 on_bar = "#ffffff"
 accent = "#9cc2f5"
 on_accent = "#10203a"

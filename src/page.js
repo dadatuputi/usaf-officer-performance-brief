@@ -71,6 +71,7 @@ function load(text) {
   const saved = lines[0].trim() === title;
   const stray = [];
   for (const line of saved ? lines.slice(1) : lines) {
+    if (!saved && /^\s*([-*_])\1{2,}\s*$/.test(line)) continue;
     const section = headingOf(line);
     if (section) found.set((current = section), []);
     else if (current) found.get(current).push(line);

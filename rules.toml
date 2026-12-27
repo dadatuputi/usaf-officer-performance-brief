@@ -15,7 +15,7 @@ limits = "The AFI says only \"the space provided\". The 350 and 250 limits come 
 scope = "Air Force officers: Regular Air Force, Reserve and Air National Guard. Not the Space Force."
 
 
-# Blocks, in the order of the form --------------------------------------------
+# Blocks, in the order of the myEval page --------------------------------------------
 
 [[blocks]]
 id = "duty"
@@ -30,17 +30,6 @@ examples = [
   "Commands an 80-person combat-coded F-15E squadron, manages and executes a $107M flying hour program with 3.1K sorties & 5.1K hours and responsible for $98K annual budget. Implements combatant command’s operational plans and requirements; responsible for readiness and execution of daily flying operations for 60 aircrew, 20 support personnel, and 25 aircraft worth $1.4B. Combat fighter pilot qualified to evaluate and lead all F-15E mission sets.",
 ]
 examples_from = "Table 3.1, item 13"
-
-[[blocks]]
-id = "rater_strat"
-name = "Rater stratification"
-author = "Rater"
-kind = "stratification"
-cite = "Table 3.1, item 14"
-summary = "The officer's rank among peers, if the rater gives one."
-phrases = ["THIS SECTION NOT USED", "THE RATER IS ALSO THE HLR"]
-examples = ["#3/7 Lt Cols, #2/5 Sq/CCs"]
-examples_from = "Table 3.1, item 14"
 
 [[blocks]]
 id = "mission"
@@ -159,15 +148,15 @@ examples = ["PFA: 91.7; Excellent; Exemptions: None."]
 examples_from = "Table 3.1, item 19"
 
 [[blocks]]
-id = "hlr_strat"
-name = "HLR stratification"
-author = "HLR"
+id = "rater_strat"
+name = "Rater stratification"
+author = "Rater"
 kind = "stratification"
-cite = "Table 3.1, item 24"
-summary = "The officer's rank among peers, if the higher level reviewer (HLR) gives one."
-phrases = ["THIS SECTION NOT USED"]
-examples = ["#5/36 Lt Cols, #4/21 Sq/CCs"]
-examples_from = "Table 3.1, item 24"
+cite = "Table 3.1, item 14"
+summary = "The officer's rank among peers, if the rater gives one."
+phrases = ["THIS SECTION NOT USED", "THE RATER IS ALSO THE HLR"]
+examples = ["#3/7 Lt Cols, #2/5 Sq/CCs"]
+examples_from = "Table 3.1, item 14"
 
 [[blocks]]
 id = "hlr"
@@ -180,6 +169,17 @@ summary = "The higher level reviewer's overall assessment, with an assignment or
 phrases = ["THIS SECTION NOT USED"]
 examples = ["Combat-proven commander; Matt decisively led my premier fighter squadron through Russia deployment. Following Senior Developmental Education, Matt needs to command a group."]
 examples_from = "sample OPB"
+
+[[blocks]]
+id = "hlr_strat"
+name = "HLR stratification"
+author = "HLR"
+kind = "stratification"
+cite = "Table 3.1, item 24"
+summary = "The officer's rank among peers, if the higher level reviewer (HLR) gives one."
+phrases = ["THIS SECTION NOT USED"]
+examples = ["#5/36 Lt Cols, #4/21 Sq/CCs"]
+examples_from = "Table 3.1, item 24"
 
 
 # Rules -----------------------------------------------------------------------
@@ -274,7 +274,7 @@ blocks = ["mission", "people", "resources", "unit"]
 id = "subject"
 group = "Statements"
 kind = "advice"
-text = "Give each statement a subject: the officer's grade and name first, then the name or a pronoun."
+text = "Give each statement a subject: the officer's grade and name first, then the name or the pronoun the officer uses."
 
 [[rules]]
 id = "once"

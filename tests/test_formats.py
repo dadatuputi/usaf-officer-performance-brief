@@ -204,7 +204,7 @@ def test_open_an_agents_answer(page):
     page.fill("#draft", "nothing here")
     page.click("#open-draft")
     assert "No block headings" in page.text_content("#open-error")
-    page.fill("#draft", "Here is your draft:\n\n**EXECUTING THE MISSION (limit 350)**\nFirst one.\n\nSecond one.\n\n## Leading people:\nThird.\n\nSTILL NEEDED\n- result")
+    page.fill("#draft", "Here is your draft:\n\n**EXECUTING THE MISSION (limit 350)**\nFirst one.\n\nSecond one.\n\n---\n\n## Leading people:\nThird.\n\nSTILL NEEDED\n- result")
     page.click("#open-draft")
     assert page.text_content("#toast span") == "2 blocks opened"
     result = page_result(page)

@@ -29,11 +29,15 @@ STEPS FOR THE AGENT
 5. Draft every block in the OUTPUT format. The evaluators' own decisions stay
    theirs: write [NEED: rater's stratification or none], [NEED: HLR's
    stratification or none] and [NEED: rater's finding] until they decide.
-6. Check each block against the rules, then fix it. With code, count
+6. Read the draft back clause by clause, next to the user's notes. Cut each
+   clause they do not state, or turn it into a [NEED]. "Mentored 3 lieutenants"
+   makes "Capt Snuffy mentored 3 lieutenants, which [NEED: result]." and
+   nothing more. An area with one fact gets one short sentence.
+7. Check each block against the rules, then fix it. With code, count
    characters with it, spaces included. Without code, give no counts and ask
    the user to open the draft in the worksheet, which counts and checks it:
    {{ about.site }}
-7. List what still needs the user: every [NEED], every acronym to look up, and
+8. List what still needs the user: every [NEED], every acronym to look up, and
    the blocks only the rater or HLR can decide.
 
 Done means: every block is filled or marked, each statement has an action and
@@ -88,8 +92,8 @@ SEND THE USER TO SOMEONE ELSE
 
 OUTPUT
 
-Plain text in this form, one statement to a line in the four areas. The
-worksheet opens it as it is.
+Plain text in this form, one statement to a line in the four areas, with no
+markdown. The worksheet opens it as it is.
 
 SORTING
 <each fact: area, block, or LEFT OUT and why>
