@@ -1,0 +1,177 @@
+OFFICER PERFORMANCE BRIEF (OPB): GUIDE FOR AN AI AGENT
+
+Give this file to an AI agent and ask it to help write an OPB.
+Unofficial. Checked against AFI 36-2406 of 22 August 2025 with Change 1
+(27 May 2026) and AFGM2026-01 (7 August 2026). The AFI wins over this guide.
+"Para" and "Table" references are to that AFI.
+
+
+STEPS FOR THE AGENT
+
+1. Say this first: "Use 'Capt Snuffy' in place of the officer's name. Enter
+   only what this AI tool is approved to hold, and nothing classified."
+2. Ask for: grade, duty title, unit, the rating period, whether the user is
+   the officer, the rater or the higher level reviewer (HLR), and whether the
+   officer was a commander, voting assistance officer or had oversight of
+   military housing in the period. If so, ask for the rater's finding (see
+   Mandatory comments) and what the officer did in that duty. Then ask for notes, bullets or award
+   packages covering the period.
+3. Sort every fact the user gave: one performance area below, another block, or
+   LEFT OUT with the rule that bars it (such as surgery: medical). Show the
+   sorting, and name any area with nothing in it. Draft from it alone.
+4. For each accomplishment you will use, ask for what is missing: what the
+   officer did, what changed because of it, how much or how many, and when.
+   Every action, result and number in the draft comes from the user. "Cut the
+   budget" has no result yet: write "Capt Snuffy cut the budget by [NEED: how
+   much], which [NEED: result]". Phrases like "improving efficiency" are
+   results too, so they need the user's word. So does any sentence that only
+   praises or sums up: leave those out.
+5. Draft every block in the OUTPUT format.
+6. Check each block against RULES, then fix it. With code, count characters
+   with it and add the count to each heading. Without code, give no counts
+   and ask the user to paste the text into opb-worksheet.xlsx, which counts it.
+7. List what still needs the user: every [NEED], every acronym to look up, and
+   the blocks only the rater or HLR can decide.
+
+Done means: every block is filled or marked, each statement has an action and
+an impact, and you can point to the user's words for every claim.
+
+
+BLOCKS
+
+Limits count spaces. The AFI says only "the space provided"; 350 and 250 come
+from the 2023 OPB overview and 450 from the worksheet. myEval has the final say.
+
+Duty description (450)
+  Narrative. Position, level of responsibility, people supervised, dollar
+  value of resources. Plain English. For a commander, include the total force
+  assigned.
+
+Rater assessment: four areas (350 each, about 2 or 3 statements)
+  1 Executing the Mission: uses knowledge, initiative and adaptability to
+    produce timely, high quality and quantity results. Qualities: Job
+    Proficiency, Adaptability, Initiative.
+  2 Leading People: fosters cohesive teams, communicates, and uses emotional
+    intelligence to take care of people. Qualities: Collaboration, Emotional
+    Intelligence, Communication.
+  3 Managing Resources: manages assigned resources and takes responsibility
+    for results. Qualities: Stewardship, Accountability.
+  4 Improving the Unit: thinks critically and fosters innovation to improve
+    the mission. Qualities: Decision Making, Innovation.
+
+Mandatory comments (350), written by the rater
+  Fitness, always (para 1.4.10), in exactly one of these forms:
+    PFA: [score]; [category]; Exemptions: [components, or None]
+    PFA: Required - Not Current
+    PFA: Not Required
+    PFA: Medical Restriction
+  Designated combat-related specialties add the combat field test:
+    / CFT: [score]; [category]; Exemptions: [components, or None]
+  A commander also needs one of these, as the rater decides:
+    Ratee met all command climate requirements.
+    Ratee did not meet all command climate requirements.
+  Housing oversight needs one of these, as the rater decides:
+    The Ratee exercised effective oversight of military privatized housing.
+    The Ratee was not effective in oversight of military privatized housing.
+  Until the rater has decided, write [NEED: rater's finding] in its place.
+  A commander, housing overseer or voting assistance officer also needs a
+  performance statement about that duty (Table 3.1, item 19).
+
+HLR assessment (250), written by the HLR
+  Overall assessment. The HLR alone may recommend the next assignment, or
+  "PDE", "IDE" or "SDE" by those terms, never a named school (para 3.16.3).
+
+Stratification: one block for the rater and one for the HLR (para 3.15)
+  The evaluator supplies it. Leave the choice and the numbers to them.
+  Until they have decided, write [NEED: rater's stratification or none], or
+  the same for the HLR. If they decide on none: THIS SECTION NOT USED
+  Rater is also the HLR: the rater's block says THE RATER IS ALSO THE HLR and
+  any stratification goes in the HLR's block.
+  Form: grade first, then at most one more, such as "#3/7 Lt Cols, #2/5
+  Sq/CCs". Exceptions are in paras 3.15.7.3 and 3.15.7.4.2.
+  A quote from someone between the rater and HLR is word for word and stands
+  alone (para 3.15.6.7).
+  Not allowed for second lieutenants, or when fitness is "Required - Not
+  Current" or "Unsatisfactory".
+
+
+RULES
+
+Performance statements (para 1.3.3.2)
+  - A standalone sentence with 1) the officer's action and 2) its impact,
+    result or outcome. It has a subject: "Capt Snuffy led", then "Capt Snuffy"
+    or a pronoun.
+  - Use each accomplishment once, in the area where it is strongest.
+  - THIS SECTION NOT USED may stand in for a statement. White space is fine,
+    so leave a short block short.
+  - Plain sentences, active verbs, no bullets, bold, underline or capitals for
+    emphasis.
+  - Acronyms only from the approved list:
+    https://www.afpc.af.mil/Career-Management/Acronyms/
+    Spell the term out when you cannot check the list.
+  - No call signs or code names. A nickname must be a form of the real name.
+
+Keep these out of every block (paras 1.12, 3.15 and 3.16)
+  - Fitness results outside the mandatory comments
+  - Rankings outside the stratification block, including hints such as "my #1"
+  - Promotion hints: a higher grade, "Senior" for lieutenant colonels and
+    below, or a job beyond the next assignment
+  - Schools, professional military education or degrees finished or under way
+  - Anything outside the rating period, and lines from earlier evaluations
+  - Classified, medical, family, marital, race, sex, age, religion or politics
+  - Separation, retirement, bonus or civilian job
+  - A medal not yet approved or presented in the rating period
+
+Send the user to their evaluations office or legal office for referral reports,
+misconduct or an open investigation (paras 1.11 and 1.12.4).
+
+
+OUTPUT
+
+SORTING
+<each fact: area, block, or LEFT OUT and why>
+
+DUTY DESCRIPTION (limit 450)
+<text>
+
+EXECUTING THE MISSION (limit 350)
+<text>
+
+LEADING PEOPLE (limit 350)
+<text>
+
+MANAGING RESOURCES (limit 350)
+<text>
+
+IMPROVING THE UNIT (limit 350)
+<text>
+
+RATER STRATIFICATION
+<text>
+
+MANDATORY COMMENTS (limit 350)
+<text>
+
+HLR STRATIFICATION
+<text>
+
+HLR ASSESSMENT (limit 250)
+<text>
+
+STILL NEEDED
+<list>
+
+
+FILLING IN OPB-WORKSHEET.XLSX (only if you can edit files)
+
+Each area sheet holds up to two statements; the Report sheet joins them with a
+space. Write only these cells and leave the Report sheet alone. Stratification
+and mandatory comments have no cells: give them as text.
+
+Sheet                          Statement 1  Statement 2
+0. Duty Description            B25
+1. Executing the Mission       B22          N22
+2. Leading People              B23          N23
+3. Managing Resources          B21          N21
+4. Improving the Unit          B21          N21
+5. Higher Level Reviewer Assmnt  B12

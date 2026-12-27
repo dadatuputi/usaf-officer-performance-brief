@@ -18,6 +18,8 @@ The OPB Worksheet serves multiple purposes:
 4. **Compilation**: Automatically generates a properly formatted final report from inputs across multiple worksheets
 
 ## 📑 File Structure
+[opb-agent-guide.txt](opb-agent-guide.txt) holds the same rules as plain text, for AI agents.
+
 The workbook contains 8 sheets:
 
 - **Report**: The final output combining all inputs (read-only, auto-generated)
@@ -38,6 +40,13 @@ The workbook contains 8 sheets:
     - Extract the ZIP file to your preferred location
 2. Open the extracted OPB Worksheet Excel file (.xlsx)
 3. Enable editing if prompted
+
+### 🤖 Use It with an AI Agent
+1. Give your agent [opb-agent-guide.txt](opb-agent-guide.txt), or paste its text. GenAI.mil accepts a `.txt` upload but not Excel
+2. Ask: "Follow this guide and help me write an OPB." Then give it your notes for the rating period
+3. Paste the result into the worksheet, which counts the characters and shows the whole report
+
+Use "Capt Snuffy" in place of the real name, enter only what the AI tool is approved to hold, and check every fact and number yourself.
 
 ### 🧩 Step-by-Step Guide
 1. **Start with Sheet 0**: Complete the duty description first
@@ -87,7 +96,7 @@ The guides in `guidance/` date from 2023 and still say "Inclusion & Teamwork" fo
 This worksheet is maintained in this GitHub repository. Contributions, bug reports, and improvement suggestions are welcome via GitHub issues or pull requests.
 
 ## 📆 Version History
-- Unreleased: matches AFI 36-2406 as of August 2026, including "Collaboration" (was "Inclusion & Teamwork") and the mandatory fitness comment
+- Unreleased: a plain-text guide for AI agents; matches AFI 36-2406 as of August 2026, including "Collaboration" (was "Inclusion & Teamwork") and the mandatory fitness comment
 - v2025.1: Initial release
 
 ## 🙏 Acknowledgements
