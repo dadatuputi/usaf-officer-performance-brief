@@ -97,6 +97,21 @@ def page(data, theme):
     )
 
 
+def llms(data):
+    """An index for AI agents that find the site, in the llmstxt.org format."""
+    about = data["about"]
+    files = {name: (label, note) for name, label, note in DOWNLOADS}
+    order = ["opb-agent-guide.txt", "index.html", "opb-worksheet.xlsx"]
+    links = {"index.html": ("Web page", "The worksheet, which opens a drafted OPB, counts it and checks it")}
+    lines = [f"- [{label}]({about['site']}{'' if name == 'index.html' else name}): {note}" for name in order for label, note in [links.get(name, files[name])]]
+    return "\n".join([
+        f"# {about['title']}", "",
+        f"> Write an Air Force Officer Performance Brief (OPB) against the rules of {about['edition']}. Unofficial.", "",
+        "To help someone write an OPB, read the AI agent guide and follow its steps.", "",
+        "## Files", "", *lines, "",
+    ])
+
+
 def guide(data, cells):
     def wrap(text, start=""):
         return textwrap.fill(text, 79, initial_indent=start, subsequent_indent=" " * len(start), break_long_words=False, break_on_hyphens=False)
@@ -125,6 +140,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     cells = workbook.build(OUT / "opb-worksheet.xlsx", data, theme["light"], WORKING, NOTES)
     (OUT / "opb-agent-guide.txt").write_text(guide(data, cells), encoding="utf-8")
+    (OUT / "llms.txt").write_text(llms(data), encoding="utf-8")
     (OUT / "index.html").write_text(page(data, theme), encoding="utf-8")
     print(*(f"{path.relative_to(HERE)}  {path.stat().st_size:,} bytes" for path in sorted(OUT.iterdir())), sep="\n")
 

@@ -258,6 +258,18 @@ def test_layout(browser, width, scheme):
     context.close()
 
 
+def test_llms_txt_links_to_built_files():
+    text = (SITE / "llms.txt").read_text(encoding="utf-8")
+    site = DATA["about"]["site"]
+    links = re.findall(r"^- \[[^]]+\]\(([^)]+)\): .+$", text, re.M)
+    assert text.startswith(f"# {DATA['about']['title']}\n")
+    assert len(links) == 3
+    for link in links:
+        assert link.startswith(site)
+        assert (SITE / (link[len(site):] or "index.html")).is_file()
+    assert f'rel="describedby" href="{site}llms.txt"' in (SITE / "index.html").read_text(encoding="utf-8")
+
+
 def test_guide_and_rules_match():
     text = " ".join((SITE / "opb-agent-guide.txt").read_text(encoding="ascii").split())
     for rule in DATA["rules"]:
