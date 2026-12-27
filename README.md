@@ -7,7 +7,7 @@
 ## 🔍 Overview
 This Excel-based Officer Performance Brief (OPB) / Airman Leadership Quality (ALQ) worksheet provides a structured tool for preparing annual performance evaluations for Air Force officers. The worksheet guides evaluators through the entire process of creating performance statements that meet USAF requirements per AFI 36-2406.
 
-It was last checked against AFI 36-2406 of 22 August 2025 with AFGM2026-01 of 25 February 2026. Check e-Publishing for anything newer.
+It was last checked against AFI 36-2406 of 22 August 2025 with its 27 May 2026 change and AFGM2026-01 of 7 August 2026. Check e-Publishing for anything newer.
 
 ## 🎯 Purpose
 The OPB Worksheet serves multiple purposes:
@@ -87,7 +87,7 @@ The guides in `guidance/` date from 2023 and still say "Inclusion & Teamwork" fo
 This worksheet is maintained in this GitHub repository. Contributions, bug reports, and improvement suggestions are welcome via GitHub issues or pull requests.
 
 ## 📆 Version History
-- Unreleased: matches AFGM2026-01, including "Collaboration" (was "Inclusion & Teamwork") and the mandatory fitness comment
+- Unreleased: matches AFI 36-2406 as of August 2026, including "Collaboration" (was "Inclusion & Teamwork") and the mandatory fitness comment
 - v2025.1: Initial release
 
 ## 🙏 Acknowledgements
