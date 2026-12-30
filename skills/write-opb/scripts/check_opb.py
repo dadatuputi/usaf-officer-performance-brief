@@ -29,10 +29,11 @@ def load(path=RULES):
     """Read the rules, fill in the optional parts and refuse mistakes."""
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     ids = [block["id"] for block in data["blocks"]]
+    named = {source["limits"]: source["url"] for source in data["sources"] if "limits" in source}
     for block in data["blocks"]:
         for key, default in {"phrases": [], "qualities": []}.items():
             block.setdefault(key, default)
-        block["limit_url"] = next(source["url"] for source in data["sources"] if source.get("limits") == block["limit_from"])
+        block["limit_url"] = named[block["limit_from"]]
     for rule in data["rules"]:
         rule.setdefault("blocks", [])
         rule.setdefault("quote", "")
@@ -45,6 +46,8 @@ def load(path=RULES):
     qualities = [quality for block in data["blocks"] for quality in block["qualities"]]
     for item in data["blocks"] + data["rules"] + qualities:
         item["url"] = f"{afi}#page={item['page']}" if item.get("kind") != "advice" else ""
+    for block in data["blocks"]:
+        block["examples_url"] = block["url"] if block["examples_from"] == block["cite"] else named[block["examples_from"]]
     urls = {rule["id"]: rule["url"] for rule in data["rules"]}
     cites = {rule["id"]: rule["cite"] for rule in data["rules"]}
     if len(cites) != len(data["rules"]):

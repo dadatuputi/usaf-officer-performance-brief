@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 HERE = Path(__file__).parent
 OUT = HERE / "_site"
@@ -67,9 +67,14 @@ def page(data, theme, guide_text):
         "blocks": [{"id": b["id"], "name": b["name"], "kind": b["kind"], "limit": b["limit"], "limitFrom": b["limit_from"], "limitUrl": b["limit_url"]} for b in data["blocks"]],
     }
     env = Environment(loader=FileSystemLoader(source), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
+    limits = str(escape(data["about"]["limits"]))
+    for source in data["sources"]:
+        if "limits" in source:
+            limits = limits.replace(source["limits"], Markup('<a href="{}" target="_blank" rel="noopener">{}</a>').format(source["url"], source["limits"]))
     csp = f"default-src 'none'; script-src {digest(js)}; style-src {digest(css)}; img-src data:; base-uri 'none'; require-trusted-types-for 'script'; trusted-types opb; worker-src 'self'; form-action 'none'"
+    icon = "data:image/svg+xml;base64," + base64.b64encode(env.get_template("icon.svg").render(theme["light"]).strip().encode()).decode()
     return env.get_template("page.html").render(
-        **data, css=Markup(css), js=Markup(js), csp=Markup(csp), extras=EXTRAS, writers=WRITERS, working=WORKING, downloads=DOWNLOADS, webmcp_token=WEBMCP_TOKEN,
+        **data, icon=icon, limits=Markup(limits), css=Markup(css), js=Markup(js), csp=Markup(csp), extras=EXTRAS, writers=WRITERS, working=WORKING, downloads=DOWNLOADS, webmcp_token=WEBMCP_TOKEN,
         data=Markup(json.dumps(embedded, ensure_ascii=False).replace("<", "\\u003c")),
     )
 

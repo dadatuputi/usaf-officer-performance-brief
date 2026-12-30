@@ -340,10 +340,11 @@ def test_injected_script_is_refused(page):
 
 def test_citations_open_the_afi(page):
     afi = DATA["sources"][0]["url"]
+    others = {source["limits"]: source["url"] for source in DATA["sources"] if "limits" in source}
     links = page.eval_on_selector_all("a.cite:not(details a)", "all => all.map((link) => [link.textContent, link.href, link.target])")
     assert len(links) > len([rule for rule in DATA["rules"] if rule["kind"] == "rule"])
     for text, url, target in links:
-        assert re.fullmatch(re.escape(afi) + r"#page=\d+", url), text
+        assert url == others[text] if text in others else re.fullmatch(re.escape(afi) + r"#page=\d+", url), text
         assert target == "_blank"
     book = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
     cited = [row[6] for row in book["Rules"].iter_rows(min_row=3) if re.match("Para|Table", str(row[6].value))]
@@ -522,6 +523,29 @@ def test_the_page_and_every_sheet_name_the_source_and_build_date(page):
         cells = [cell for (cell,) in sheet.iter_rows(min_col=2, max_col=2)]
         assert built in [cell.value for cell in cells], sheet.title
         assert about["repository"] in [cell.hyperlink.target for cell in cells if cell.hyperlink], sheet.title
+
+
+def test_every_citation_is_a_link(page):
+    plain = page.evaluate("""() => [...document.querySelectorAll('.cite')]
+      .filter((node) => !node.closest('a') && !node.querySelector('a')).map((node) => node.textContent.trim())""")
+    assert [text for text in plain if text != "Advice" and not text.endswith(" characters")] == []
+    for block in BLOCKS.values():
+        assert page.get_attribute(f"#{block['id']} .head a.cite >> text={block['examples_from']}", "href") == block["examples_url"]
+    assert page.locator("#rules p a", has_text="AF Form 715").count() and page.locator("#rules p a", has_text="2023 OPB overview").count()
+    names = {source["limits"] for source in DATA["sources"] if "limits" in source}
+    for sheet in openpyxl.load_workbook(SITE / "opb-worksheet.xlsx").worksheets[:-1]:
+        cites = [cell for row in sheet.iter_rows() for cell in row if isinstance(cell.value, str) and (re.match(r"(Table|Para) \d", cell.value) or cell.value in names)]
+        assert [cell.coordinate for cell in cites if not cell.hyperlink] == [], sheet.title
+
+
+def test_the_icon_draws(page):
+    size = page.evaluate("""async () => {
+      const icon = new Image();
+      icon.src = document.querySelector('link[rel=icon]').href;
+      await icon.decode();
+      return icon.width;
+    }""")
+    assert size > 0
 
 
 def test_meters_links_and_lists():

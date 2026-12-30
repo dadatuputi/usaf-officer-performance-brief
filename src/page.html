@@ -9,7 +9,7 @@
 <meta http-equiv="origin-trial" content="{{ webmcp_token }}">
 {% endif %}
 <title>{{ about.title }}</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="{{ icon }}">
 <link rel="describedby" href="{{ about.site }}llms.txt" type="text/markdown">
 <style>{{ css }}</style>
 </head>
@@ -112,7 +112,7 @@
     </div>
     {% endif %}
     <div class="pane example">
-      <div class="head"><h3>Example{% if block.examples | length > 1 %}s{% endif %}</h3><span class="cite">{{ block.examples_from }}</span></div>
+      <div class="head"><h3>Example{% if block.examples | length > 1 %}s{% endif %}</h3><a class="cite" href="{{ block.examples_url }}" target="_blank" rel="noopener">{{ block.examples_from }}</a></div>
       <div class="body">{% for example in block.examples %}<p>{{ example }} <span class="cite">{{ example | length }} characters</span></p>{% endfor %}</div>
     </div>
   </div>
@@ -148,7 +148,7 @@
       </ul>
       {% endfor %}
       <h3>Character limits</h3>
-      <p>{{ about.limits }}</p>
+      <p>{{ limits }}</p>
     </div>
   </div>
 </section>
