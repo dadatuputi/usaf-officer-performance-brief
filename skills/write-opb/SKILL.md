@@ -39,7 +39,7 @@ Done means: every block is filled or marked, each statement has an action and an
 
 ## Blocks
 
-Each limit is where that box of AF Form 715 (26 March 2026) stops, typed in Acrobat on 30 December 2026. The rater's stratification box takes more, but shows only 46. The form has a second box of 250 for fitness alone; myEval has one box for all mandatory comments. The AFI says only "the space provided", and myEval has the final say.
+The AFI gives no number of characters: comments are "limited to the space provided", and it sets no length for mandatory comments or stratifications. The 350 for each performance area, 350 for mandatory comments and 250 for the HLR assessment come from the Air Force's 2023 OPB overview, which describes the blocks in myEval. The 450 for the duty description and 45 for each stratification are what fits on AF Form 715 (26 March 2026), the offline version. myEval has the final say.
 
 ### Duty description (limit 450)
 
@@ -83,7 +83,7 @@ Para 1.6.3.12.4. Written by the Rater. Demonstrates critical thinking and foster
 - **Decision Making**: Makes well-informed, effective, and timely decisions under one’s control that weigh constraints, risks, and benefits.
 - **Innovation**: Thinks creatively about different ways to solve problems, implements improvements, and demonstrates calculated risk-taking.
 
-### Mandatory comments (limit 250)
+### Mandatory comments (limit 350)
 
 Table 3.1, item 19. Written by the Rater. Fitness for every officer. Command climate, housing and voting for the officers they apply to.
 
@@ -106,7 +106,7 @@ Table 3.1, item 19. Written by the Rater. Fitness for every officer. Command cli
   - `The Ratee exercised effective oversight of military privatized housing.`
   - `The Ratee was not effective in oversight of military privatized housing.`
 
-### Rater stratification (limit 46)
+### Rater stratification (limit 45)
 
 Table 3.1, item 14. Written by the Rater. The officer's rank among peers, if the rater gives one.
 
@@ -150,6 +150,8 @@ Table 3.1, item 24. Written by the HLR. The officer's rank among peers, if the h
 ## Every performance statement, in the four areas and the HLR assessment
 
 - Write at least one performance statement: a standalone sentence with the officer's action and its impact, result or outcome. (Para 1.3.3.2)
+- Comments fit the space provided. The AFI gives no number of characters. (Table 3.1, item 15)
+- Write the OPB in myEval. AF Form 715 is only for an approved exception. (Para 1.3.3.1)
 - THIS SECTION NOT USED may stand in for a performance statement. (Para 1.3.3.2)
 - White space is authorized, so a short block can stay short. (Para 1.3.3.2)
 - Give clear examples of both what was done and how it was done. (Para 1.6.3.12)
@@ -216,11 +218,11 @@ IMPROVING THE UNIT (limit 350)
 
 <text>
 
-MANDATORY COMMENTS (limit 250)
+MANDATORY COMMENTS (limit 350)
 
 <text>
 
-RATER STRATIFICATION (limit 46)
+RATER STRATIFICATION (limit 45)
 
 <text>
 

@@ -154,7 +154,7 @@ def test_warnings_find_what_they_should(page):
     for key, words in {
         "duty": ["senior", "retirement", "mba", "pregnan…", "wife"], "rater_strat": ["%", "cgo…", "of the quarter"],
         "mission": ["#", "promot…", "!!", "pfa", "need"], "people": ["surgery", "master's"],
-        "resources": ["1 over the limit"], "hlr_strat": ["2 over the limit"], "mandatory": ["No fitness comment"], "hlr": ["senior", "medal", "over the limit"],
+        "resources": ["1 over the limit (2023 OPB overview)"], "hlr_strat": ["2 over the limit (AF Form 715)"], "mandatory": ["No fitness comment"], "hlr": ["senior", "medal", "over the limit"],
     }.items():
         for word in words:
             assert word in found[key], key
@@ -358,6 +358,8 @@ def test_a_warning_links_to_its_rule_and_the_afi(page):
     links = page.eval_on_selector_all("#mission .warnings a", "all => all.map((link) => link.getAttribute('href'))")
     rule = next(rule for rule in DATA["rules"] if rule["id"] == "strat-place")
     assert links == ["#rule-strat-place", rule["url"]]
+    fill(page, {"rater_strat": "#" * 46})
+    assert page.get_attribute("#rater_strat .warnings a.cite", "href").endswith("/af715.pdf")
 
 
 def test_guide_and_rules_match():
@@ -442,7 +444,7 @@ def test_the_section_list_is_on_every_sheet(sheets):
         shown = {row[0]: row[1] for row in sheets["breaks"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
         assert (shown["Improving the Unit"], shown["Managing Resources"]) == ("350/350", "1 warning")
         shown = {row[0]: row[1] for row in sheets["clean"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
-        assert [shown[block] for block in ("Managing Resources", "Rater stratification", "HLR stratification")] == ["Not used", "24/46", "Not used"]
+        assert [shown[block] for block in ("Managing Resources", "Rater stratification", "HLR stratification")] == ["Not used", "24/45", "Not used"]
 
 
 def test_the_section_list_counts_and_warns(page):
@@ -456,7 +458,7 @@ def test_the_section_list_counts_and_warns(page):
         assert not page.is_visible("[data-meter='hlr']")
     fill(page, {"hlr": "", "rater_strat": "#3/7 Capts"})
     assert page.is_visible("[data-meter='hlr']")
-    assert (page.text_content("nav [data-total='hlr']"), page.text_content("nav [data-total='rater_strat']")) == ("0/250", "10/46")
+    assert (page.text_content("nav [data-total='hlr']"), page.text_content("nav [data-total='rater_strat']")) == ("0/250", "10/45")
     page.click("nav a[href='#mission']")
     page.click("#mission .working summary >> nth=0")
     page.fill("#mission-1-action", "Led them")

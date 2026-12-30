@@ -308,7 +308,7 @@ class Workbook:
                 cite = quoted(f" ({check['cite']})") if check["cite"] else '""'
                 self.calc.write_formula(row, hit + 1, f'=IF({cell}="","",{quoted(check["text"])}&IF({cell}="!","",": "&{cell})&{cite})', None, "")
             messages = [xl_rowcol_to_cell(row, first + i * 2 + 1, True, True) for i, check in enumerate(checks) if block["id"] in check["blocks"]]
-            over = f'IF({length}>{block["limit"]},{length}-{block["limit"]}&" over the limit","")'
+            over = f'IF({length}>{block["limit"]},{length}-{block["limit"]}&" over the limit ({block["limit_from"]})","")'
             self.calc.write_formula(row, 4, f"=TEXTJOIN(CHAR(10),TRUE,{over},{','.join(messages)})", None, "")
 
     def views(self):

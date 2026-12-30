@@ -12,7 +12,7 @@ edition = "AFI 36-2406, 22 August 2025, with Change 1 (27 May 2026) and AFGM2026
 checked = "27 December 2026"
 site = "https://dadatuputi.github.io/usaf-officer-performance-brief/"
 repository = "https://github.com/dadatuputi/usaf-officer-performance-brief"
-limits = "Each limit is where that box of AF Form 715 (26 March 2026) stops, typed in Acrobat on 30 December 2026. The rater's stratification box takes more, but shows only 46. The form has a second box of 250 for fitness alone; myEval has one box for all mandatory comments. The AFI says only \"the space provided\", and myEval has the final say."
+limits = "The AFI gives no number of characters: comments are \"limited to the space provided\", and it sets no length for mandatory comments or stratifications. The 350 for each performance area, 350 for mandatory comments and 250 for the HLR assessment come from the Air Force's 2023 OPB overview, which describes the blocks in myEval. The 450 for the duty description and 45 for each stratification are what fits on AF Form 715 (26 March 2026), the offline version. myEval has the final say."
 scope = "Air Force officers: Regular Air Force, Reserve and Air National Guard. Not the Space Force."
 
 
@@ -29,6 +29,7 @@ name = "Duty description"
 author = "Rater"
 kind = "text"
 limit = 450
+limit_from = "AF Form 715"
 cite = "Table 3.1, item 13"
 page = 10
 summary = "The position the officer held and the level of responsibility."
@@ -44,6 +45,7 @@ name = "Executing the Mission"
 author = "Rater"
 kind = "area"
 limit = 350
+limit_from = "2023 OPB overview"
 cite = "Para 1.6.3.12.1"
 page = 44
 summary = "Effectively uses knowledge, initiative, and adaptability to produce timely, high quality/quantity results to positively impact the mission."
@@ -74,6 +76,7 @@ name = "Leading People"
 author = "Rater"
 kind = "area"
 limit = 350
+limit_from = "2023 OPB overview"
 cite = "Para 1.6.3.12.2"
 page = 44
 summary = "Fosters cohesive teams, effectively communicates, and uses emotional intelligence to take care of people and accomplish the mission."
@@ -104,6 +107,7 @@ name = "Managing Resources"
 author = "Rater"
 kind = "area"
 limit = 350
+limit_from = "2023 OPB overview"
 cite = "Para 1.6.3.12.3"
 page = 45
 summary = "Manages assigned resources effectively and takes responsibility for actions/behaviors to maximize organizational performance."
@@ -128,6 +132,7 @@ name = "Improving the Unit"
 author = "Rater"
 kind = "area"
 limit = 350
+limit_from = "2023 OPB overview"
 cite = "Para 1.6.3.12.4"
 page = 45
 summary = "Demonstrates critical thinking and fosters innovation to find creative solutions and improve mission execution."
@@ -151,7 +156,8 @@ id = "mandatory"
 name = "Mandatory comments"
 author = "Rater"
 kind = "text"
-limit = 250
+limit = 350
+limit_from = "2023 OPB overview"
 cite = "Table 3.1, item 19"
 page = 14
 summary = "Fitness for every officer. Command climate, housing and voting for the officers they apply to."
@@ -174,7 +180,8 @@ id = "rater_strat"
 name = "Rater stratification"
 author = "Rater"
 kind = "stratification"
-limit = 46
+limit = 45
+limit_from = "AF Form 715"
 cite = "Table 3.1, item 14"
 page = 12
 summary = "The officer's rank among peers, if the rater gives one."
@@ -188,6 +195,7 @@ name = "HLR assessment"
 author = "HLR"
 kind = "text"
 limit = 250
+limit_from = "2023 OPB overview"
 cite = "Table 3.1, item 26"
 page = 17
 summary = "The higher level reviewer's overall assessment, with an assignment or developmental education recommendation if there is one."
@@ -201,6 +209,7 @@ name = "HLR stratification"
 author = "HLR"
 kind = "stratification"
 limit = 45
+limit_from = "AF Form 715"
 cite = "Table 3.1, item 24"
 page = 17
 summary = "The officer's rank among peers, if the higher level reviewer (HLR) gives one."
@@ -222,6 +231,24 @@ cite = "Para 1.3.3.2"
 page = 31
 quote = "A performance statement is a standalone sentence that must include two elements: 1) the behavior or action taken by an Airman; and 2) the impact, results, or outcome of that behavior or action."
 blocks = ["mission", "people", "resources", "unit", "hlr"]
+
+[[rules]]
+id = "space"
+group = "Statements"
+kind = "rule"
+text = "Comments fit the space provided. The AFI gives no number of characters."
+cite = "Table 3.1, item 15"
+page = 12
+quote = "Comments are mandatory and limited to the space provided"
+
+[[rules]]
+id = "myeval"
+group = "Statements"
+kind = "rule"
+text = "Write the OPB in myEval. AF Form 715 is only for an approved exception."
+cite = "Para 1.3.3.1"
+page = 31
+quote = "All evaluations will be completed in myEval. The AF Form 715 and AF Form 716 will be used by exception only."
 
 [[rules]]
 id = "not-used"
@@ -958,7 +985,8 @@ note = "The governing instruction. It wins over everything here."
 [[sources]]
 name = "AF Form 715, Officer Performance Brief"
 url = "https://static.e-publishing.af.mil/production/1/af_a1/form/af715/af715.pdf"
-note = "The source of the character limits. It opens only in Adobe Acrobat or Reader."
+note = "The offline version, used only by exception. The source of the 450 and 45 character limits. It opens only in Adobe Acrobat or Reader."
+limits = "AF Form 715"
 
 [[sources]]
 name = "Approved acronyms and abbreviations"
@@ -986,7 +1014,8 @@ verbs = "ARPC writing guide, page 16"
 [[sources]]
 name = "OPB overview (2023)"
 url = "https://github.com/dadatuputi/usaf-officer-performance-brief/blob/master/guidance/2023-opb-worksheet-overview.pdf"
-note = "The first description of the blocks, with limits of 350 and 250."
+note = "The source of the 350 and 250 character limits."
+limits = "2023 OPB overview"
 
 [[sources]]
 name = "ALQ writing guide (2023)"

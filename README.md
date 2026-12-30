@@ -54,8 +54,8 @@ GitHub Actions builds and tests all three forms on every pull request, and publi
 ## References
 
 - [AFI 36-2406, Officer and Enlisted Evaluation Systems](https://static.e-publishing.af.mil/production/1/af_a1/publication/afi36-2406/afi36-2406.pdf)
-- [AF Form 715](https://static.e-publishing.af.mil/production/1/af_a1/form/af715/af715.pdf), the source of the character limits. It opens only in Adobe Acrobat or Reader.
-- [OPB overview (2023)](guidance/2023-opb-worksheet-overview.pdf)
+- [AF Form 715](https://static.e-publishing.af.mil/production/1/af_a1/form/af715/af715.pdf), the source of the 450 and 45 character limits. It opens only in Adobe Acrobat or Reader.
+- [OPB overview (2023)](guidance/2023-opb-worksheet-overview.pdf), the source of the 350 and 250 character limits
 - [AFH 33-337, The Tongue and Quill](https://static.e-publishing.af.mil/production/1/saf_aa/publication/afh33-337/afh33-337.pdf#page=258), page 250, and the [2005 Reserve writing guide](https://www.afmentor.com/afwriting/guides/hqAFR-PC_EPR-OPR-PRF_Guide-Nov05.pdf#page=18), page 16, the sources of the verbs
 - [ALQ writing guide (2023)](guidance/2023-alq-writing-guide.pdf)
 - [ALQ foundational changes (2023)](guidance/2023-alq-evaluation-foundational-changes.pdf)

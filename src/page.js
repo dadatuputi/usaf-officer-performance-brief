@@ -17,6 +17,16 @@ function lengthOf(block, text) {
   return unused.includes(text.toUpperCase()) ? "Not used" : `${text.length}/${block.limit}`;
 }
 
+function citation(text, url) {
+  const link = document.createElement("a");
+  link.className = "cite";
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = text;
+  return link;
+}
+
 function warnings(block, text) {
   if (!text) return [];
   return checks.filter((check) => check.blocks.includes(block.id)).flatMap((check) => {
@@ -168,22 +178,14 @@ function render() {
         }
         item.append(name);
         if (word) item.append(`: ${word}`);
-        if (check.rule) {
-          const link = document.createElement("a");
-          link.className = "cite";
-          link.href = check.url;
-          link.target = "_blank";
-          link.rel = "noopener";
-          link.textContent = check.cite;
-          item.append(" ", link);
-        }
+        if (check.rule) item.append(" ", citation(check.cite, check.url));
         return item;
       });
       if (over) {
         const item = document.createElement("li");
         const name = document.createElement("b");
         name.textContent = `${text.length - block.limit} over the limit`;
-        item.append(name);
+        item.append(name, " ", citation(block.limitFrom, block.limitUrl));
         items.unshift(item);
       }
       // Rewriting an unchanged list would make a screen reader repeat it.
@@ -326,7 +328,7 @@ function report() {
     blocks: blocks.map((block) => {
       const text = finalText(block);
       return {
-        block: block.id, name: block.name, text, length: text.length, limit: block.limit,
+        block: block.id, name: block.name, text, length: text.length, limit: block.limit, limit_from: block.limitFrom,
         over_limit: text.length > block.limit,
         warnings: warnings(block, text).map(({ check, word }) => ({ problem: check.text, word, cite: check.cite, url: check.url })),
       };
