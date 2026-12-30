@@ -11,6 +11,7 @@ import shutil
 import sys
 import tomllib
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -40,6 +41,8 @@ DOWNLOADS = [
 
 def load():
     data = check_opb.load(SKILL / "rules.toml")
+    now = datetime.now(UTC)
+    data["about"]["built"] = f"{now.day} {now:%B %Y}"
     for rule in data["rules"]:
         rule["order"] = GROUPS.index(rule["group"])
     return data

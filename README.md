@@ -6,8 +6,8 @@ Write an Air Force Officer Performance Brief against the rules of AFI 36-2406. T
 
 | Form | Use it for |
 | --- | --- |
-| [Web page](https://dadatuputi.github.io/usaf-officer-performance-brief/) | Writing in a browser. Download it from its Sources and downloads section to work offline: it is one file. |
-| [Spreadsheet](https://dadatuputi.github.io/usaf-officer-performance-brief/opb-worksheet.xlsx) | Writing in Excel 2019 or later. |
+| [Web page](https://opb.aflink.us/) | Writing in a browser. Download it from its Sources and downloads section to work offline: it is one file. |
+| [Spreadsheet](https://opb.aflink.us/opb-worksheet.xlsx) | Writing in Excel 2019 or later. |
 | [Agent skill](skills/write-opb/SKILL.md) | Drafting with an AI agent, which gives you text the web page can open. |
 
 It covers Air Force officers in the Regular Air Force, Reserve and Air National Guard, not the Space Force. It is unofficial, and the AFI wins over it. The rules were last checked on 27 December 2026 against AFI 36-2406 of 22 August 2025, with Change 1 (27 May 2026) and AFGM2026-01 (7 August 2026).
@@ -31,7 +31,7 @@ To install it once instead:
 | --- | --- |
 | Claude Code | `/plugin install opb --marketplace dadatuputi/usaf-officer-performance-brief` |
 | Codex | `codex plugin marketplace add dadatuputi/usaf-officer-performance-brief`, then `codex plugin add opb@usaf-opb` |
-| Others that read [Agent Skills](https://agentskills.io) | Unzip [opb-skill.zip](https://dadatuputi.github.io/usaf-officer-performance-brief/opb-skill.zip) into the agent's skills folder |
+| Others that read [Agent Skills](https://agentskills.io) | Unzip [opb-skill.zip](https://opb.aflink.us/opb-skill.zip) into the agent's skills folder |
 
 Then ask for help with your OPB and give it your notes for the rating period. On the web page, press **Open** and paste the answer, and the page counts and checks it.
 

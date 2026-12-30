@@ -439,7 +439,7 @@ def test_the_section_list_is_on_every_sheet(sheets):
     assert [sheet.title for sheet in formulas if sheet.sheet_state == "visible"] == names
     for name in names:
         links = [cell.value for (cell,) in formulas[name].iter_rows(min_col=2, max_col=2) if cell.hyperlink]
-        assert links == names
+        assert links == [*names, "Source code on GitHub"]
         assert formulas[name].freeze_panes == "E2"
         shown = {row[0]: row[1] for row in sheets["breaks"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
         assert (shown["Improving the Unit"], shown["Managing Resources"]) == ("350/350", "1 warning")
@@ -507,6 +507,21 @@ def test_every_sheet_shows_the_result(sheets):
             for each in book.worksheets[:-1]:
                 row = next(cell.row for (cell,) in each.iter_rows(min_col=2, max_col=2) if cell.value == block["name"])
                 assert each.cell(row + 1, 2).value == (0 if unused else len(text)), (name, key, each.title)
+
+
+def test_the_page_and_every_sheet_name_the_source_and_build_date(page):
+    about = DATA["about"]
+    built = re.search(r"Built \d{1,2} [A-Z][a-z]+ \d{4}", page.text_content(".origin")).group()
+    for view in page.evaluate("[...document.querySelectorAll('.view')].map((node) => node.id)"):
+        page.evaluate("(id) => { location.hash = id; }", view)
+        page.wait_for_selector(f"#{view}.current")
+        assert page.locator(".origin").is_visible()
+        assert f"{built}." in page.inner_text(".origin")
+        assert page.get_attribute(".origin a", "href") == about["repository"]
+    for sheet in openpyxl.load_workbook(SITE / "opb-worksheet.xlsx").worksheets[:-1]:
+        cells = [cell for (cell,) in sheet.iter_rows(min_col=2, max_col=2)]
+        assert built in [cell.value for cell in cells], sheet.title
+        assert about["repository"] in [cell.hyperlink.target for cell in cells if cell.hyperlink], sheet.title
 
 
 def test_meters_links_and_lists():
