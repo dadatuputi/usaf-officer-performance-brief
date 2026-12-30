@@ -12,7 +12,7 @@ edition = "AFI 36-2406, 22 August 2025, with Change 1 (27 May 2026) and AFGM2026
 checked = "27 December 2026"
 site = "https://dadatuputi.github.io/usaf-officer-performance-brief/"
 repository = "https://github.com/dadatuputi/usaf-officer-performance-brief"
-limits = "The AFI says only \"the space provided\". The 350 and 250 limits come from the 2023 OPB overview, and 450 from the original worksheet. myEval has the final say."
+limits = "Each limit is where that box of AF Form 715 (26 March 2026) stops, typed in Acrobat on 30 December 2026. The rater's stratification box takes more, but shows only 46. The form has a second box of 250 for fitness alone; myEval has one box for all mandatory comments. The AFI says only \"the space provided\", and myEval has the final say."
 scope = "Air Force officers: Regular Air Force, Reserve and Air National Guard. Not the Space Force."
 
 
@@ -151,7 +151,7 @@ id = "mandatory"
 name = "Mandatory comments"
 author = "Rater"
 kind = "text"
-limit = 350
+limit = 250
 cite = "Table 3.1, item 19"
 page = 14
 summary = "Fitness for every officer. Command climate, housing and voting for the officers they apply to."
@@ -174,6 +174,7 @@ id = "rater_strat"
 name = "Rater stratification"
 author = "Rater"
 kind = "stratification"
+limit = 46
 cite = "Table 3.1, item 14"
 page = 12
 summary = "The officer's rank among peers, if the rater gives one."
@@ -199,6 +200,7 @@ id = "hlr_strat"
 name = "HLR stratification"
 author = "HLR"
 kind = "stratification"
+limit = 45
 cite = "Table 3.1, item 24"
 page = 17
 summary = "The officer's rank among peers, if the higher level reviewer (HLR) gives one."
@@ -954,6 +956,11 @@ url = "https://static.e-publishing.af.mil/production/1/af_a1/publication/afi36-2
 note = "The governing instruction. It wins over everything here."
 
 [[sources]]
+name = "AF Form 715, Officer Performance Brief"
+url = "https://static.e-publishing.af.mil/production/1/af_a1/form/af715/af715.pdf"
+note = "The source of the character limits. It opens only in Adobe Acrobat or Reader."
+
+[[sources]]
 name = "Approved acronyms and abbreviations"
 url = "https://www.afpc.af.mil/Career-Management/Acronyms/"
 note = "The only acronyms an OPB may use."
@@ -979,7 +986,7 @@ verbs = "ARPC writing guide, page 16"
 [[sources]]
 name = "OPB overview (2023)"
 url = "https://github.com/dadatuputi/usaf-officer-performance-brief/blob/master/guidance/2023-opb-worksheet-overview.pdf"
-note = "The source of the 350 and 250 character limits."
+note = "The first description of the blocks, with limits of 350 and 250."
 
 [[sources]]
 name = "ALQ writing guide (2023)"

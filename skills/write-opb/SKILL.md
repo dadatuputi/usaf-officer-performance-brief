@@ -39,7 +39,7 @@ Done means: every block is filled or marked, each statement has an action and an
 
 ## Blocks
 
-The AFI says only "the space provided". The 350 and 250 limits come from the 2023 OPB overview, and 450 from the original worksheet. myEval has the final say.
+Each limit is where that box of AF Form 715 (26 March 2026) stops, typed in Acrobat on 30 December 2026. The rater's stratification box takes more, but shows only 46. The form has a second box of 250 for fitness alone; myEval has one box for all mandatory comments. The AFI says only "the space provided", and myEval has the final say.
 
 ### Duty description (limit 450)
 
@@ -83,7 +83,7 @@ Para 1.6.3.12.4. Written by the Rater. Demonstrates critical thinking and foster
 - **Decision Making**: Makes well-informed, effective, and timely decisions under one’s control that weigh constraints, risks, and benefits.
 - **Innovation**: Thinks creatively about different ways to solve problems, implements improvements, and demonstrates calculated risk-taking.
 
-### Mandatory comments (limit 350)
+### Mandatory comments (limit 250)
 
 Table 3.1, item 19. Written by the Rater. Fitness for every officer. Command climate, housing and voting for the officers they apply to.
 
@@ -106,7 +106,7 @@ Table 3.1, item 19. Written by the Rater. Fitness for every officer. Command cli
   - `The Ratee exercised effective oversight of military privatized housing.`
   - `The Ratee was not effective in oversight of military privatized housing.`
 
-### Rater stratification
+### Rater stratification (limit 46)
 
 Table 3.1, item 14. Written by the Rater. The officer's rank among peers, if the rater gives one.
 
@@ -137,7 +137,7 @@ Table 3.1, item 26. Written by the HLR. The higher level reviewer's overall asse
 - Wording:
   - `THIS SECTION NOT USED`
 
-### HLR stratification
+### HLR stratification (limit 45)
 
 Table 3.1, item 24. Written by the HLR. The officer's rank among peers, if the higher level reviewer (HLR) gives one.
 
@@ -197,30 +197,39 @@ SORTING
 <each fact: area, block, or LEFT OUT and why>
 
 DUTY DESCRIPTION (limit 450)
+
 <text>
 
 EXECUTING THE MISSION (limit 350)
+
 <text>
 
 LEADING PEOPLE (limit 350)
+
 <text>
 
 MANAGING RESOURCES (limit 350)
+
 <text>
 
 IMPROVING THE UNIT (limit 350)
+
 <text>
 
-MANDATORY COMMENTS (limit 350)
+MANDATORY COMMENTS (limit 250)
+
 <text>
 
-RATER STRATIFICATION
+RATER STRATIFICATION (limit 46)
+
 <text>
 
 HLR ASSESSMENT (limit 250)
+
 <text>
 
-HLR STRATIFICATION
+HLR STRATIFICATION (limit 45)
+
 <text>
 
 STILL NEEDED

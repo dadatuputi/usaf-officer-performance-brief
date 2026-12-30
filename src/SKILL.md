@@ -43,7 +43,7 @@ Done means: every block is filled or marked, each statement has an action and an
 {{ about.limits }}
 {% for block in blocks %}
 
-### {{ block.name }}{% if block.limit %} (limit {{ block.limit }}){% endif %}
+### {{ block.name }} (limit {{ block.limit }})
 
 
 {{ block.cite }}. Written by the {{ block.author }}. {{ block.summary }}
@@ -95,7 +95,7 @@ SORTING
 <each fact: area, block, or LEFT OUT and why>
 {% for block in blocks %}
 
-{{ block.name | upper }}{% if block.limit %} (limit {{ block.limit }}){% endif %}
+{{ block.name | upper }} (limit {{ block.limit }})
 
 <text>
 {% endfor %}

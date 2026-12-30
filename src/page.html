@@ -44,7 +44,7 @@
   {% for author, name in writers.items() %}
   <h2>{{ name }}</h2>
   {% for block in blocks if block.author == author %}
-  <a href="#{{ block.id }}"><span>{{ block.name }}</span><span class="count" data-total="{{ block.id }}"></span>{% if block.limit %}<i class="meter" data-meter="{{ block.id }}"></i>{% endif %}</a>
+  <a href="#{{ block.id }}"><span>{{ block.name }}</span><span class="count" data-total="{{ block.id }}"></span><i class="meter" data-meter="{{ block.id }}"></i></a>
   {% endfor %}
   {% endfor %}
   <h2>Finish</h2>
@@ -113,7 +113,7 @@
     {% endif %}
     <div class="pane example">
       <div class="head"><h3>Example{% if block.examples | length > 1 %}s{% endif %}</h3><span class="cite">{{ block.examples_from }}</span></div>
-      <div class="body">{% for example in block.examples %}<p>{{ example }}{% if block.limit %} <span class="cite">{{ example | length }} characters</span>{% endif %}</p>{% endfor %}</div>
+      <div class="body">{% for example in block.examples %}<p>{{ example }} <span class="cite">{{ example | length }} characters</span></p>{% endfor %}</div>
     </div>
   </div>
 </section>
