@@ -54,7 +54,7 @@ def quotes(rules):
 
 
 def main(pdf):
-    rules = tomllib.loads(Path(__file__).with_name("rules.toml").read_text(encoding="utf-8"))
+    rules = tomllib.loads((Path(__file__).parent / "skills" / "write-opb" / "rules.toml").read_text(encoding="utf-8"))
     layout, flow = pdf_pages(pdf, "-layout"), pdf_pages(pdf)
     whole = plain("\n".join(layout)) + plain("\n".join(flow))
     numbered = paragraphs("\n".join(layout))

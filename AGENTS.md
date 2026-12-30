@@ -1,11 +1,22 @@
-# Notes for coding agents
+Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md (past work reviewed: v1.3.0)
 
-- Helping someone write an OPB: follow https://dadatuputi.github.io/usaf-officer-performance-brief/opb-agent-guide.txt, or run `python build.py` and read `_site/opb-agent-guide.txt`.
-- `rules.toml` is the only place for a rule, a limit, a wording or a check. `build.py` makes the spreadsheet, the web page and the agent guide from it, so never edit `_site/`.
-- Every rule marked `kind = "rule"` carries its AFI 36-2406 paragraph and an exact quote. After changing one, or when a new AFI comes out, run `python check_quotes.py <the AFI PDF>`. e-Publishing blocks scripts, so download the PDF in a browser. Do not commit it.
-- The spreadsheet's formulas (`workbook.py`) and the page's script (`src/page.js`) do the same counting and checking. Change both together; `tests/` compares them.
-- `llms.txt` ([llmstxt.org](https://llmstxt.org/)) points AI agents that find the site to the guide. `rules.json` gives them the rules and checks as data.
-- The page offers `get_opb_guide`, `check_opb` and `write_opb_blocks` to an assistant in the browser (WebMCP). Chrome needs a trial token in `build.py` until the trial ends.
-- `theme.toml` holds the colors of both.
-- The agent guide is plain ASCII `.txt` because GenAI.mil takes PDF, DOCX and TXT uploads, not Markdown or Excel.
-- Test: `pip install -r requirements.txt -r requirements-test.txt && python build.py && python -m pytest tests` (needs LibreOffice). `SHOTS=<folder>` saves a screenshot of every view.
+# Notes for agents changing this repository
+
+To help someone write an OPB, stop here and follow [skills/write-opb/SKILL.md](skills/write-opb/SKILL.md). For what this is and how to build it, read [README.md](README.md).
+
+Names, versions and skills follow the [standards](https://github.com/dadatuputi/tools/blob/main/STANDARDS.md) every project shares. The rules below add to them.
+
+- **One source (C10).** A rule, limit, wording, verb or check is written only in `skills/write-opb/rules.toml`, and a color only in `theme.toml`. `build.py` writes `_site/` and `skills/write-opb/SKILL.md`: change `src/`, never those, and commit the built `SKILL.md`. The build fails when it is out of date.
+- **Cited (C7).** Every rule marked `kind = "rule"` carries its AFI 36-2406 paragraph, PDF page and an exact quote. After changing one, or when a new AFI comes out, run `python check_quotes.py <the AFI PDF>`. e-Publishing blocks scripts, so download the PDF in a browser. Do not commit it.
+- **Three checkers, one behavior.** `skills/write-opb/scripts/check_opb.py`, `workbook.py` (as formulas) and `src/page.js` count and check the same way. Change them together; `tests/` compares them.
+- **Made-up officers only.** No real name, unit or evaluation text in code, tests, examples or screenshots.
+- **Nothing leaves the page (C3, ZT12).** The page sends no draft anywhere, and its Content-Security-Policy allows no other script. Workflows hold no stored secret.
+- **WebMCP** (`get_opb_guide`, `check_opb`, `write_opb_blocks` in `src/page.js`) needs a trial token in `build.py` until Chrome's trial ends.
+
+## Pull requests
+
+The body has the line `Charter: v1.3.0, C1, C2 (reason)`: the charter version the change was checked against, then the principles that shaped it, or `n/a (typo)`. The `Standards` check fails without it, and warns when a newer charter is out.
+
+## Known exceptions
+
+None. A new one needs a line here with its principle and reason.

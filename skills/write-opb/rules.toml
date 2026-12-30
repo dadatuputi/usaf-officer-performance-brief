@@ -1,5 +1,6 @@
-# The one source for the spreadsheet, the web page and the agent guide.
-# build.py reads this file; check_quotes.py compares every quote with the AFI.
+# The one source for the spreadsheet, the web page and the agent skill.
+# build.py and scripts/check_opb.py read this file; check_quotes.py compares
+# every quote with the AFI.
 #
 # A rule is "rule" (the AFI says it) or "advice" (good practice, not the AFI).
 # "blocks" lists the blocks that show the rule beside them; leave it out for a
@@ -51,19 +52,19 @@ examples_from = "sample OPB"
 name = "Job Proficiency"
 definition = "Demonstrates knowledge and professional skill in assigned duties, achieving positive results and impact in support of the mission."
 page = 5
-verbs = "mastered, executed, implemented, orchestrated, streamlined, optimized, expedited, facilitated, commanded, navigated, troubleshot, diagnosed, deployed, engineered, coordinated, operated, cultivated, maintained, refined, overhauled, revitalized, revolutionized, spearheaded, administered, calibrated, validated, synthesized, expertly managed, precisely executed, systematically resolved"
+verbs = ["accomplished", "achieved", "applied", "commanded", "completed", "conducted", "executed", "implemented", "led", "operated", "performed", "planned", "produced"]
 
 [[blocks.qualities]]
 name = "Initiative"
 definition = "Assesses and takes independent or directed action to complete a task or mission that influences the mission or organization."
 page = 5
-verbs = "championed, launched, catalyzed, spearheaded, instigated, originated, established, instituted, forged, cultivated, activated, mobilized, engineered, conceived, inaugurated, initiated, accelerated, generated, devised, formulated, pioneered, orchestrated, propelled, revolutionized, innovated, expedited, strategized, visualized, anticipated"
+verbs = ["activated", "anticipated", "created", "developed", "drove", "established", "expedited", "generated", "initiated", "introduced", "launched", "originated", "pioneered", "spearheaded"]
 
 [[blocks.qualities]]
 name = "Adaptability"
 definition = "Adjusts to changing conditions, to include plans, information, processes, requirements, and obstacles in accomplishing the mission."
 page = 5
-verbs = "recalibrated, pivoted, realigned, restructured, reengineered, reformulated, transformed, integrated, incorporated, adjusted, maneuvered, navigated, overcome, reconciled, harmonized, accommodated, modified, redirected, reprioritized, reconfigured, revamped, diversified, synchronized, transitioned, repurposed, reimagined, reoriented, redeployed"
+verbs = ["adjusted", "augmented", "averted", "converted", "corrected", "expanded", "overcame", "persevered", "rectified", "reformed", "reorganized", "revised", "transformed"]
 
 [[blocks]]
 id = "people"
@@ -81,19 +82,19 @@ examples_from = "sample OPB"
 name = "Collaboration"
 definition = "Works with others to achieve shared objectives and complete tasks or missions as a cohesive unit."
 page = 5
-verbs = "unified, fostered, integrated, cultivated, harmonized, synchronized, galvanized, cohesively aligned, coalitioned, marshalled, assembled, consolidated, orchestrated, solidified, interconnected, partnered, collaborated, mobilized, coordinated, facilitated, coalesced, amalgamated, bonded, united, rallied, converged, synergized, interwoven, networked, collectively empowered"
+verbs = ["arranged", "assembled", "chaired", "collaborated", "consolidated", "consulted", "contributed", "coordinated", "facilitated", "formed", "negotiated", "organized", "rallied"]
 
 [[blocks.qualities]]
 name = "Emotional Intelligence"
 definition = "Exercises self-awareness, manages their own emotions effectively, demonstrates an understanding of others’ emotions, and appropriately manages relationships."
 page = 5
-verbs = "calibrated, discerned, navigated, modulated, attuned, harmonized, resonated, perceived, intuited, balanced, mediated, empathized, nuanced, deescalated, regulated, centered, stabilized, mitigated, exhibited sensitivity, demonstrated awareness, thoughtfully engaged, diplomatically resolved, perceptively addressed, mindfully navigated, deftly handled, intuitively recognized, precisely gauged, adeptly diffused"
+verbs = ["advised", "counseled", "cultivated", "encouraged", "energized", "inspired", "invigorated", "motivated", "recognized", "resolved", "settled", "strengthened"]
 
 [[blocks.qualities]]
 name = "Communication"
 definition = "Articulates information in a clear and timely manner, both verbally and non-verbally, through active listening and messaging tailored to the appropriate audience."
 page = 5
-verbs = "articulated, conveyed, disseminated, clarified, elucidated, distilled, briefed, formulated, crafted, translated, channeled, transmitted, relayed, communicated, precisely conveyed, effectively delivered, succinctly presented, clearly expressed, cogently explained, eloquently stated, thoroughly documented, tactfully addressed, actively listened, deftly negotiated, skillfully debated, systematically informed, strategically messaged, advocated"
+verbs = ["articulated", "clarified", "communicated", "composed", "defined", "documented", "edited", "instructed", "interpreted", "persuaded", "published", "reported", "taught", "trained"]
 
 [[blocks]]
 id = "resources"
@@ -111,13 +112,13 @@ examples_from = "sample OPB"
 name = "Stewardship"
 definition = "Demonstrates responsible management of assigned resources, which may include time, equipment, people, funds, and/or facilities."
 page = 6
-verbs = "optimized, maximized, conserved, allocated, prioritized, economized, streamlined, safeguarded, preserved, leveraged, fortified, consolidated, orchestrated, synchronized, rationalized, enhanced, mobilized, administered, deployed, distributed, strategically invested, efficiently managed, methodically tracked, systematically controlled, judiciously allocated, prudently governed, expertly balanced, budgeted, maintained"
+verbs = ["acquired", "administered", "centralized", "consolidated", "controlled", "decreased", "managed", "minimized", "procured", "programmed", "reduced", "renovated", "saved", "scheduled"]
 
 [[blocks.qualities]]
 name = "Accountability"
 definition = "Takes responsibility for the actions and behaviors of self and/or team; demonstrates reliability and transparency."
 page = 6
-verbs = "validated, authenticated, verified, substantiated, monitored, audited, evaluated, assessed, ensured, enforced, guaranteed, warranted, certified, confirmed, established, secured, documented, tracked, maintained, upheld, fulfilled, honored, executed, delivered, assumed responsibility, demonstrated integrity, consistently met, systematically documented, reliably executed, transparently reported, thoroughly reviewed, supervised"
+verbs = ["assessed", "audited", "authorized", "corrected", "documented", "enforced", "ensured", "inspected", "investigated", "monitored", "oversaw", "regulated", "supervised"]
 
 [[blocks]]
 id = "unit"
@@ -135,13 +136,13 @@ examples_from = "sample OPB"
 name = "Decision Making"
 definition = "Makes well-informed, effective, and timely decisions under one’s control that weigh constraints, risks, and benefits."
 page = 6
-verbs = "analyzed, assessed, evaluated, discerned, deliberated, determined, resolved, formulated, calculated, synthesized, scrutinized, weighed, judged, deduced, concluded, navigated, adjudicated, arbitrated, diagnosed, triangulated, systematically examined, strategically identified, methodically prioritized, judiciously selected, decisively implemented, precisely calibrated, comprehensively vetted, adeptly balanced, definitively resolved"
+verbs = ["analyzed", "appraised", "approved", "assessed", "calculated", "compared", "determined", "estimated", "forecasted", "identified", "projected", "quantified", "researched", "resolved", "selected"]
 
 [[blocks.qualities]]
 name = "Innovation"
 definition = "Thinks creatively about different ways to solve problems, implements improvements, and demonstrates calculated risk-taking."
 page = 6
-verbs = "pioneered, revolutionized, transformed, reimagined, engineered, conceptualized, designed, devised, formulated, generated, ideated, crafted, constructed, fashioned, architected, invented, reengineered, revitalized, rejuvenated, reconceptualized, disrupted, ingeniously solved, creatively approached, strategically reimagined, boldly reinvented, deftly redesigned, inventively optimized, intelligently streamlined, enhanced"
+verbs = ["conceived", "designed", "developed", "devised", "enhanced", "explored", "formulated", "improved", "invented", "modernized", "redesigned", "refined", "revitalized", "simplified", "standardized", "tested"]
 
 [[blocks]]
 id = "mandatory"
@@ -959,6 +960,19 @@ note = "The only acronyms an OPB may use."
 name = "myEval"
 url = "https://myfss.us.af.mil/USAFCommunity/s/usaf-evaluation-management"
 note = "Where the OPB is entered, routed and signed. Needs a CAC."
+
+# The verbs under each quality come from these two lists; the grouping is ours.
+[[sources]]
+name = "AFH 33-337, The Tongue and Quill"
+url = "https://static.e-publishing.af.mil/production/1/saf_aa/publication/afh33-337/afh33-337.pdf#page=258"
+note = "The Air Force writing handbook. Page 250 lists action verbs."
+verbs = "AFH 33-337, page 250"
+
+[[sources]]
+name = "Reserve evaluations writing guide (2005)"
+url = "https://www.afmentor.com/afwriting/guides/hqAFR-PC_EPR-OPR-PRF_Guide-Nov05.pdf#page=18"
+note = "More action verbs, on page 16. Its advice on bullets is out of date. An Air Reserve Personnel Center guide, on a private site."
+verbs = "ARPC writing guide, page 16"
 
 [[sources]]
 name = "OPB overview (2023)"

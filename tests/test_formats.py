@@ -11,6 +11,9 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import openpyxl
@@ -21,7 +24,9 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).parents[1]
 SITE = ROOT / "_site"
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "skills" / "write-opb" / "scripts"))
 import build  # noqa: E402
+import check_opb  # noqa: E402
 
 DATA = build.load()
 BLOCKS = {block["id"]: block for block in DATA["blocks"]}
@@ -118,10 +123,10 @@ def sheets(tmp_path_factory):
 
 def guide_cells():
     """The cells the agent guide tells an agent to fill in."""
-    text = (SITE / "opb-agent-guide.txt").read_text()
+    text = (SITE / "SKILL.md").read_text(encoding="utf-8")
     cells = {}
-    for line in text.split("FILLING IN OPB-WORKSHEET.XLSX")[1].splitlines():
-        sheet, _, rest = line.partition(": ")
+    for line in text.split("## Fill in opb-worksheet.xlsx")[1].splitlines():
+        sheet, _, rest = line.removeprefix("- ").partition(": ")
         if sheet in {block["name"] for block in BLOCKS.values()}:
             cells[sheet] = dict(part.rsplit(" ", 1) for part in rest.split(", "))
     return cells
@@ -182,7 +187,7 @@ def test_save_and_open_round_trip(page):
     draft = DRAFTS["clean"] | {"duty": "Leads a flight.\nLEADING PEOPLE\nand more"}
     fill(page, draft)
     page.evaluate("document.getElementById('mission-1-action').value = 'Led\\nthem'; document.querySelector('[name=mission-1-qualities]').click()")
-    page.locator("#notes-needed").evaluate("(box) => { box.value = 'Ask about results'; }")
+    page.locator("#notes").evaluate("(box) => { box.value = 'Ask about results'; }")
     before = page.evaluate("read()")
     with page.expect_download() as download:
         page.click("#save")
@@ -202,6 +207,7 @@ def test_save_and_open_round_trip(page):
 
 def test_open_an_agents_answer(page):
     fill(page, {"duty": "Keep me"})
+    page.evaluate("document.getElementById('notes').value = 'Mine'")
     page.click("#open")
     page.fill("#draft", "nothing here")
     page.click("#open-draft")
@@ -211,7 +217,7 @@ def test_open_an_agents_answer(page):
     assert page.text_content("#toast span") == "2 blocks opened"
     result = page_result(page)
     assert (result["mission"]["text"], result["people"]["text"], result["duty"]["text"]) == ("First one. Second one.", "Third.", "Keep me")
-    assert page.input_value("#notes-needed") == "- result"
+    assert page.input_value("#notes") == "Mine\n\nHere is your draft:\n\nSTILL NEEDED\n- result"
     page.click("#toast button")
     assert page_result(page)["mission"]["text"] == ""
     assert page_result(page)["duty"]["text"] == "Keep me"
@@ -272,25 +278,14 @@ def test_llms_txt_links_to_built_files():
     assert f'rel="describedby" href="{site}llms.txt"' in (SITE / "index.html").read_text(encoding="utf-8")
 
 
-def test_rules_json_checks_like_the_page(page):
-    """how_to_check, followed step by step."""
-    data = json.loads((SITE / "rules.json").read_text(encoding="utf-8"))
+def test_the_skill_checks_like_the_page(page):
+    """The skill's script finds what the page finds."""
     for name, draft in DRAFTS.items():
         page.reload()
         fill(page, draft)
         shown = page.evaluate("report()")["blocks"]
         for block, text in zip(shown, expected(draft).values()):
-            found = []
-            for check in data["checks"] if text else []:
-                if block["block"] not in check["blocks"]:
-                    continue
-                lower = text.lower()
-                words = " " + " ".join(re.sub(r"""[.,;:()“”'’/\-–—"]""", " ", lower).split()) + " "
-                for phrase in check["allow"]:
-                    words = words.replace(f" {phrase} ", " | ")
-                hit = any(word["find"] in (lower if word["exact"] else words) for word in check["words"])
-                if hit != check["missing"]:
-                    found.append(check["text"])
+            found = [check["text"] for check, _ in check_opb.problems(DATA, block["block"], text)]
             assert (block["text"], block["length"], [warning["problem"] for warning in block["warnings"]]) == (text, len(text), found), (name, block["name"])
 
 
@@ -300,7 +295,7 @@ def test_copy_for_an_agent(page):
     page.click("nav a[href='#report']")
     page.click("[data-copy='agent']")
     text = page.evaluate("navigator.clipboard.readText()")
-    assert text.startswith((SITE / "opb-agent-guide.txt").read_text().strip())
+    assert text.startswith((SITE / "SKILL.md").read_text(encoding="utf-8").strip())
     assert text.split("THE USER'S DRAFT SO FAR")[1].strip().startswith("OFFICER PERFORMANCE BRIEF DRAFT\n\nDUTY DESCRIPTION (limit 450)\nLeads 40 Airmen.")
 
 
@@ -316,7 +311,7 @@ def test_an_assistant_can_use_the_page(browser):
             const answer = await document.modelContext.executeTool(tool, values);
             return typeof answer === 'string' ? JSON.parse(answer) : answer; }""", [name, values])
 
-    assert call("get_opb_guide", {})["guide"] == (SITE / "opb-agent-guide.txt").read_text()
+    assert call("get_opb_guide", {})["guide"] == (SITE / "SKILL.md").read_text(encoding="utf-8")
     fill(page, {"duty": "Keep me", "people": ("Old", "Older")})
     answer = call("write_opb_blocks", {"blocks": [{"block": "mission", "text": "My #1 captain.\nSecond."}, {"block": "people", "text": "Third."}]})
     assert answer == call("check_opb", {})
@@ -342,7 +337,7 @@ def test_injected_script_is_refused(page):
 
 def test_citations_open_the_afi(page):
     afi = DATA["sources"][0]["url"]
-    links = page.eval_on_selector_all("a.cite", "all => all.map((link) => [link.textContent, link.href, link.target])")
+    links = page.eval_on_selector_all("a.cite:not(details a)", "all => all.map((link) => [link.textContent, link.href, link.target])")
     assert len(links) > len([rule for rule in DATA["rules"] if rule["kind"] == "rule"])
     for text, url, target in links:
         assert re.fullmatch(re.escape(afi) + r"#page=\d+", url), text
@@ -363,15 +358,70 @@ def test_a_warning_links_to_its_rule_and_the_afi(page):
 
 
 def test_guide_and_rules_match():
-    text = " ".join((SITE / "opb-agent-guide.txt").read_text(encoding="ascii").split())
+    text = " ".join((SITE / "SKILL.md").read_text(encoding="utf-8").split())
     for rule in DATA["rules"]:
         assert " ".join(rule["text"].split()) in text, rule["id"]
     html = (SITE / "index.html").read_text(encoding="utf-8")
     assert html.count('<li id="rule-') == len(DATA["rules"])
-    assert max(map(len, (SITE / "opb-agent-guide.txt").read_text().replace(DATA["sources"][0]["url"], "").splitlines())) <= 80
 
 
 def test_examples_fit_their_limits():
     for block in DATA["blocks"]:
         for example in block["examples"] if block["limit"] else []:
             assert len(example) <= block["limit"], block["id"]
+
+
+def test_the_skill_checks_a_draft(tmp_path):
+    draft = tmp_path / "draft.txt"
+    draft.write_text("SORTING\n- a: b\n\n## Executing the Mission (limit 350)\nMy #1 captain.\n\nSecond.\n\nSTILL NEEDED\nnothing", encoding="utf-8")
+    script = ROOT / "skills" / "write-opb" / "scripts" / "check_opb.py"
+    out = subprocess.run([sys.executable, script, draft], check=True, capture_output=True, text=True).stdout
+    assert "Executing the Mission: 22/350 characters\n  - Ranking outside a stratification block: # (Para 3.15.4)\n" in out
+
+
+def test_a_verb_goes_in_at_the_cursor(page):
+    page.click("nav a[href='#mission']")
+    page.click("#mission summary >> nth=0")
+    page.click("[data-verb='led']")
+    assert "Place the cursor" in page.text_content("#toast span")
+    for start, cursor, result in (("", 0, "Led "), ("Capt Snuffy", 11, "Capt Snuffy led "), ("Capt Snuffy 12 Airmen.", 12, "Capt Snuffy led 12 Airmen."), ("One.", 4, "One. Led ")):
+        for box in ("#mission-1", "#mission-2-action", "#mission-1-impact"):
+            page.fill(box, start)
+            page.evaluate("([box, at]) => document.querySelector(box).setSelectionRange(at, at)", [box, cursor])
+            page.click("[data-verb='led']")
+            assert page.input_value(box) == result
+            assert page.evaluate("(box) => document.activeElement === document.querySelector(box)", box)
+    page.keyboard.press("Control+z")
+    assert page.input_value("#mission-1-impact") == "One."
+
+
+def test_no_verb_breaks_a_rule():
+    for block in DATA["blocks"]:
+        for quality in block["qualities"]:
+            for verb in quality["verbs"]:
+                assert not list(check_opb.problems(DATA, block["id"], f"Capt Snuffy {verb} it.")), verb
+
+
+def test_notes_stay_open_from_page_to_page(page):
+    page.click(".bar [popovertarget]")
+    page.keyboard.type("Ask about May")
+    page.click("nav a[href='#people']")
+    assert page.is_visible("#notes")
+    page.click("#notes-panel button")
+    assert not page.is_visible("#notes")
+    assert "NOTES\nAsk about May" in page.evaluate("draft()")
+
+
+def test_opens_without_a_connection(browser):
+    """The online copy, served as GitHub Pages serves it."""
+    server = ThreadingHTTPServer(("localhost", 0), partial(SimpleHTTPRequestHandler, directory=SITE))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    context = browser.new_context()
+    page = context.new_page()
+    page.goto(f"http://localhost:{server.server_port}/")
+    page.evaluate("navigator.serviceWorker.ready.then(() => true)")
+    server.shutdown()
+    server.server_close()
+    page.reload()
+    assert page.text_content("h1") == DATA["about"]["title"]
+    context.close()

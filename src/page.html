@@ -26,6 +26,7 @@
 <header class="bar">
   <h1>{{ about.title }}</h1>
   <div class="actions">
+    <button type="button" popovertarget="notes-panel">Notes</button>
     <button type="button" id="open">Open</button>
     <button type="button" id="save">Save</button>
     <button type="button" id="clear">Clear</button>
@@ -36,6 +37,7 @@
     {% for block in blocks %}<option value="{{ block.id }}">{{ block.name }}</option>{% endfor %}
     {% for id, name in extras %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
   </select>
+  <button type="button" popovertarget="notes-panel">Notes</button>
 </div>
 <div class="frame">
 <nav aria-label="Sections">
@@ -96,7 +98,10 @@
       <div class="head"><h3>Airman Leadership Qualities</h3><a class="cite" href="{{ block.qualities[0].url }}" target="_blank" rel="noopener">Table 2.2</a></div>
       <dl class="body">
         {% for quality in block.qualities %}
-        <dt>{{ quality.name }}</dt><dd>{{ quality.definition }}<details><summary>Verbs</summary>{{ quality.verbs }}</details></dd>
+        <dt>{{ quality.name }}</dt><dd>{{ quality.definition }}<details><summary>Verbs</summary>
+          <div class="verbs">{% for verb in quality.verbs %}<button type="button" data-verb="{{ verb }}">{{ verb }}</button>{% endfor %}</div>
+          <p class="cite">From {% for source in sources if "verbs" in source %}<a class="cite" href="{{ source.url }}" target="_blank" rel="noopener">{{ source.verbs }}</a>{% if not loop.last %} and {% endif %}{% endfor %}</p>
+        </details></dd>
         {% endfor %}
       </dl>
     </div>
@@ -111,7 +116,7 @@
 
 <section id="report" class="view single">
   <div class="pane">
-    <div class="head"><h2>Report</h2><button type="button" id="print">Print</button><button type="button" data-copy="agent">Copy for an AI agent</button><button type="button" class="primary" data-copy="all">Copy all</button></div>
+    <div class="head"><h2>Report</h2><button type="button" id="print">Print</button><button type="button" data-copy="agent" title="Copies the writing guide, its rules and your draft with notes. Paste it into an AI chat and ask for help with your OPB.">Copy for an AI agent</button><button type="button" class="primary" data-copy="all">Copy all</button></div>
     <div class="body">
       {% for block in blocks %}
       <article>
@@ -120,15 +125,6 @@
         <p class="final" data-final="{{ block.id }}"></p>
       </article>
       {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section id="notes" class="view single">
-  <div class="pane">
-    <div class="head"><h2>Notes</h2></div>
-    <div class="body">
-      {% for id, name in notes %}{{ field("notes-" ~ id, name, 8) }}{% endfor %}
     </div>
   </div>
 </section>
@@ -170,6 +166,10 @@
     </div>
   </div>
 </section>
+<aside id="notes-panel" popover="manual" aria-label="Notes">
+  <div class="head"><label for="notes">Notes</label><button type="button" popovertarget="notes-panel" popovertargetaction="hide">Close</button></div>
+  <textarea id="notes" rows="8" spellcheck="true" autofocus></textarea>
+</aside>
 <p class="privacy">Text stays on this page until you copy it, save it, or let an assistant in your browser read it.</p>
 </main>
 </div>
@@ -181,7 +181,7 @@
     <textarea id="draft" rows="10"></textarea>
     <p id="open-error" class="error" role="alert"></p>
     <div class="actions">
-      <label class="file">Choose file<input type="file" id="file" accept=".txt,text/plain"></label>
+      <label class="file">Choose file<input type="file" id="file" accept=".txt,.md,text/plain,text/markdown"></label>
       <button value="cancel">Cancel</button>
       <button type="button" class="primary" id="open-draft">Open</button>
     </div>

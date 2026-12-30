@@ -1,5 +1,5 @@
 "use strict";
-const { blocks, checks, working, notes, title, guide } = JSON.parse(document.getElementById("data").textContent);
+const { blocks, checks, working, title, guide } = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
@@ -34,7 +34,11 @@ const sections = blocks.flatMap((block) => {
     const heading = `${name}: STATEMENT ${n} ${label.toUpperCase()}`;
     return { name: heading, key: heading, field: `${block.id}-${n}-${id}` };
   })));
-}).concat(notes.map(([id, label]) => ({ name: label.toUpperCase(), key: label.toUpperCase(), field: `notes-${id}` })));
+}).concat(
+  { name: "NOTES", key: "NOTES", field: "notes" },
+  // The agent guide's own lists, kept in the notes under their headings.
+  ["SORTING", "STILL NEEDED"].map((key) => ({ key, list: true })),
+);
 
 function headingOf(line) {
   const match = line.match(/^[#*_]*\s*(.+?)\s*[*_]*$/);
@@ -63,7 +67,8 @@ function setBlock(block, value) {
 
 function draft() {
   const parts = [title];
-  for (const { name, block, field } of sections) {
+  for (const { name, block, field, list } of sections) {
+    if (list) continue;
     let body;
     if (field) body = getField(field).trim();
     else if (block.kind === "area") body = [1, 2].map((n) => clean($(`${block.id}-${n}`).value)).filter(Boolean).join("\n");
@@ -90,12 +95,14 @@ function load(text) {
   }
   if (!found.size) return 0;
   if (saved) empty();
-  for (const [{ block, field }, body] of found) {
+  const added = [stray.join("\n")];
+  for (const [{ key, block, field, list }, body] of found) {
     const value = body.join("\n").trim();
-    if (field) setField(field, value);
+    if (list) added.push(value && `${key}\n${value}`);
+    else if (field) setField(field, value);
     else setBlock(block, value);
   }
-  if (stray.length) $("notes-sorting").value = [stray.join("\n"), $("notes-sorting").value].filter(Boolean).join("\n\n");
+  $("notes").value = [$("notes").value, ...added].filter(Boolean).join("\n\n");
   return [...found.keys()].filter((section) => section.block).length;
 }
 
@@ -194,7 +201,7 @@ function show() {
   else target.scrollIntoView();
 }
 
-async function copy(text) {
+async function copy(text, message = "Copied") {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -206,7 +213,28 @@ async function copy(text) {
     area.remove();
     if (!done) return toast("Copy failed");
   }
-  toast("Copied");
+  toast(message);
+}
+
+// Verbs go in at the cursor of the statement box used last.
+
+let writing = null;
+document.addEventListener("focusin", ({ target }) => { if (target.matches("textarea")) writing = target.closest(".statements") && target; });
+// Keeps the cursor in the box while a verb is pressed.
+document.addEventListener("mousedown", (event) => { if (event.target.closest("[data-verb]")) event.preventDefault(); });
+
+function addVerb(verb, view) {
+  if (!writing || !view.contains(writing)) return toast("Place the cursor in a Text, Action or Impact box");
+  const before = writing.value.slice(0, writing.selectionStart);
+  const after = writing.value.slice(writing.selectionEnd);
+  const word = /(^|[.!?]["”]?\s+)$/.test(/\s$/.test(before) || !before ? before : `${before} `) ? verb[0].toUpperCase() + verb.slice(1) : verb;
+  const text = `${before && !/\s$/.test(before) ? " " : ""}${word}${/^[\s.,;:!?)]/.test(after) ? "" : " "}`;
+  writing.focus();
+  // Unlike setting the value, this keeps the browser's own undo.
+  if (!document.execCommand("insertText", false, text)) {
+    writing.setRangeText(text, writing.selectionStart, writing.selectionEnd, "end");
+    writing.dispatchEvent(new Event("input", { bubbles: true }));
+  }
 }
 
 // Controls
@@ -219,8 +247,9 @@ addEventListener("beforeunload", (event) => { if (unsaved) event.preventDefault(
 document.addEventListener("click", ({ target }) => {
   const button = target.closest("button");
   if (!button) return;
-  const { copy: id, phrase, swap } = button.dataset;
-  if (id === "agent") copy(`${guide}\n\nTHE USER'S DRAFT SO FAR\n\n${draft()}`);
+  const { copy: id, phrase, swap, verb } = button.dataset;
+  if (verb) addVerb(verb, button.closest(".view"));
+  if (id === "agent") copy(`${guide}\n\nTHE USER'S DRAFT SO FAR\n\n${draft()}`, "Guide and draft copied. Paste them into an AI chat.");
   else if (id) copy(id === "all" ? draft() : finalText(blocks.find((block) => block.id === id)));
   if (phrase) {
     const box = $(`${button.dataset.for}-text`);
@@ -292,7 +321,7 @@ function report() {
         warnings: warnings(block, text).map(({ check, word }) => ({ problem: check.text, word, cite: check.cite, url: check.url })),
       };
     }),
-    notes: Object.fromEntries(notes.map(([id]) => [id, $(`notes-${id}`).value])),
+    notes: $("notes").value,
   };
 }
 
@@ -345,6 +374,14 @@ const tools = [{
   },
 }];
 for (const tool of tools) document.modelContext?.registerTool(tool);
+
+// The hosted copy also opens without a connection. A downloaded one needs no help.
+try {
+  if (location.protocol !== "file:") {
+    const policy = window.trustedTypes?.createPolicy("opb", { createScriptURL: () => "sw.js" });
+    navigator.serviceWorker?.register(policy ? policy.createScriptURL("") : "sw.js").catch(() => {});
+  }
+} catch { /* Blocked in a preview frame. */ }
 
 render();
 show();

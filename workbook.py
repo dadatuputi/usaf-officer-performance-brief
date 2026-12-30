@@ -8,8 +8,9 @@ from math import ceil
 import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name, xl_rowcol_to_cell
 
+from check_opb import PUNCTUATION
+
 SPACES = ["CHAR(9)", "CHAR(10)", "CHAR(13)"]
-PUNCTUATION = '.,;:()“”\'’/-–—'
 LEFT, MARK, RIGHT, MARK2 = 1, 2, 4, 5  # columns B, C, E and F
 
 
@@ -30,8 +31,8 @@ def height(text, width):
 
 
 class Workbook:
-    def __init__(self, path, data, theme, working, notes):
-        self.data, self.theme, self.working, self.notes = data, theme, working, notes
+    def __init__(self, path, data, theme, working):
+        self.data, self.theme, self.working = data, theme, working
         self.book = xlsxwriter.Workbook(path, {"use_future_functions": True, "strings_to_urls": False})
         self.book.set_properties({"title": data["about"]["title"], "comments": data["about"]["edition"]})
         self.cells = []     # what an agent may fill in: sheet, label, cell
@@ -167,8 +168,13 @@ class Workbook:
                 sheet.merge_range(row, LEFT, row, MARK, "", self.box("well"))
                 sheet.write_rich_string(row, LEFT, self.style(bold=True), quality["name"], self.style(), f"\n{quality['definition']}", self.box("well"))
                 sheet.merge_range(row, MARK + 1, row, MARK2, "", self.box("well"))
-                sheet.write_string(row, MARK + 1, f"Verbs: {quality['verbs']}", self.box("well"))
-                sheet.set_row(row, max(height(left, 62), height(quality["verbs"], 66)))
+                verbs = f"Verbs: {', '.join(quality['verbs'])}"
+                sheet.write_string(row, MARK + 1, verbs, self.box("well"))
+                sheet.set_row(row, max(height(left, 62), height(verbs, 66)))
+            for source in self.data["sources"]:
+                if "verbs" in source:
+                    row += 1
+                    self.wide(sheet, row, f"Verbs from {source['verbs']}", self.style("chrome", font_color="accent", underline=1), url=source["url"])
             row += 2
         self.head(sheet, row, f"Example{'s' if len(block['examples']) > 1 else ''}, {block['examples_from']}")
         for example in block["examples"]:
@@ -270,9 +276,7 @@ class Workbook:
         sheet.print_area(0, 0, row, 3)
 
         self.bar(self.notes_sheet, "Notes", 2)
-        for n, (_, label) in enumerate(self.notes):
-            self.head(self.notes_sheet, 1 + n * 2, label, 2)
-            self.input(self.notes_sheet, 2 + n * 2, 1, label, 260, 2)
+        self.input(self.notes_sheet, 1, 1, "Notes", 400, 2)
 
         sheet, about = self.rules, self.data["about"]
         self.bar(sheet, "Rules", 3)
@@ -313,5 +317,5 @@ class Workbook:
         return self.cells
 
 
-def build(path, data, theme, working, notes):
-    return Workbook(path, data, theme, working, notes).build()
+def build(path, data, theme, working):
+    return Workbook(path, data, theme, working).build()

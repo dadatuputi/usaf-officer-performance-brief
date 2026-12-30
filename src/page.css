@@ -31,7 +31,8 @@ textarea[rows="7"], textarea[rows="8"], textarea[rows="10"] { min-height: 218px;
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .frame { display: grid; grid-template-columns: 284px minmax(0, 1fr); max-width: 1600px; margin: 0 auto; }
-nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 16px 0 16px 16px; }
+.bar { position: sticky; top: 0; z-index: 1; }
+nav { position: sticky; top: 61px; align-self: start; max-height: calc(100vh - 61px); overflow-y: auto; padding: 16px 0 16px 16px; }
 nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px; color: var(--ink); text-decoration: none; }
 nav a:hover { border-color: var(--line); }
 nav a[aria-current] { background: var(--well); border-color: var(--line); font-weight: 600; }
@@ -75,6 +76,11 @@ nav .count { white-space: pre; text-align: right; line-height: 1.3; }
 
 .phrases { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0; }
 .phrases button { padding: 8px 12px; text-align: left; }
+.verbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.verbs button { padding: 0 12px; }
+#notes-panel { position: fixed; inset: auto 16px 16px auto; width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--well); color: var(--ink); box-shadow: 0 8px 24px rgb(0 0 0 / .3); }
+#notes-panel .head { font-weight: 650; }
+#notes-panel textarea { border: 0; border-radius: 0 0 8px 8px; max-height: 60vh; field-sizing: fixed; }
 .statements { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 fieldset > * + * { margin-top: 12px; }
@@ -117,6 +123,8 @@ dialog .actions { justify-content: flex-end; }
 
 @media (max-width: 1180px) { .view { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
+  .bar { position: static; }
+  .bar [popovertarget] { display: none; }
   .frame { display: block; }
   nav { display: none; }
   .picker { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--chrome); border-bottom: 1px solid var(--line); }
@@ -129,7 +137,7 @@ dialog .actions { justify-content: flex-end; }
 }
 @media print {
   body { background: #fff; color: #000; }
-  .bar, nav, .picker, button, .privacy, #toast, .view { display: none !important; }
+  .bar, nav, .picker, button, #notes-panel, .privacy, #toast, .view { display: none !important; }
   #report { display: block !important; }
   .frame { display: block; }
   .pane { border: 0; }
