@@ -235,7 +235,8 @@ class Workbook:
             for source in self.data["sources"]:
                 if "verbs" in source:
                     unit = self.merged(sheet, unit, SIDE, SIDE2, 1, f"Verbs from {source['verbs']}", self.style(font_color="accent", underline=1), source["url"])
-        unit = self.head(sheet, unit + 1, SIDE, f"Example{'s' if len(block['examples']) > 1 else ''}, {block['examples_from']}")
+        unit = self.head(sheet, unit + 1, SIDE, f"Example{'s' if len(block['examples']) > 1 else ''}")
+        self.merged(sheet, unit - 1, SIDE2, SIDE2, 1, block["examples_from"], self.style(font_color="accent", underline=1, text_wrap=False), block["examples_url"])
         for example in block["examples"]:
             unit = self.merged(sheet, unit, SIDE, SIDE2, units(example, 55), example, self.ruled())
         return unit
@@ -333,7 +334,7 @@ class Workbook:
 
         sheet, about = self.rules, self.data["about"]
         unit = self.title(sheet, "Rules", RIGHT)
-        unit = self.merged(sheet, unit, LEFT, RIGHT, 1, f"{about['edition']}. Checked {about['checked']}.", self.style(font_color="muted")) + 1
+        unit = self.merged(sheet, unit, LEFT, RIGHT, 1, f"{about['edition']}. Checked {about['checked']}.", self.style(font_color="muted"), self.data["sources"][0]["url"]) + 1
         group = None
         for rule in sorted(self.data["rules"], key=lambda rule: rule["order"]):
             if rule["group"] != group:
@@ -346,7 +347,11 @@ class Workbook:
             self.merged(sheet, unit, RIGHT, RIGHT, count, rule["quote"], self.ruled(font_color="muted"))
             unit = self.merged(sheet, unit, LEFT, LEFT, count, rule["text"], self.ruled())
         unit = self.head(sheet, unit + 1, LEFT, "Character limits")
-        self.used["Rules"] = self.merged(sheet, unit, LEFT, RIGHT, units(about["limits"], 138), about["limits"], self.style())
+        unit = self.merged(sheet, unit, LEFT, RIGHT, units(about["limits"], 138), about["limits"], self.style())
+        for source in self.data["sources"]:
+            if "limits" in source:
+                unit = self.merged(sheet, unit, LEFT, LEFT, 1, source["limits"], self.style(font_color="accent", underline=1), source["url"])
+        self.used["Rules"] = unit
 
         sheet, unit = self.sources, self.title(self.sources, "Sources", RIGHT)
         for source in self.data["sources"]:

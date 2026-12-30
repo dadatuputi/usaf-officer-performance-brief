@@ -50,7 +50,7 @@ cite = "Para 1.6.3.12.1"
 page = 44
 summary = "Effectively uses knowledge, initiative, and adaptability to produce timely, high quality/quantity results to positively impact the mission."
 examples = ["Matt executed the Wing’s high-visibility, “no fail” 400-member AGILE LION exercise that set a new AF-level precedent for successful agile combat employment. As the lead planner for Operation RED FLAG and RAZOR TALON, he led the integration of 8 wings, 15 aircraft, and 30 pilots enabling 1K missions thus increasing coalition force lethality."]
-examples_from = "sample OPB"
+examples_from = "2023 OPB overview"
 
 [[blocks.qualities]]
 name = "Job Proficiency"
@@ -81,7 +81,7 @@ cite = "Para 1.6.3.12.2"
 page = 44
 summary = "Fosters cohesive teams, effectively communicates, and uses emotional intelligence to take care of people and accomplish the mission."
 examples = ["Matt led a 50-member joint all domain operation-large force exercise that provided exposure to joint assets worth $185M and increased the squadron's understanding of strategic operations. He also developed agile Combat Employment operations and maintenance training for 350 personnel elevating squadron readiness and resiliency for major operations."]
-examples_from = "sample OPB"
+examples_from = "2023 OPB overview"
 
 [[blocks.qualities]]
 name = "Collaboration"
@@ -112,7 +112,7 @@ cite = "Para 1.6.3.12.3"
 page = 45
 summary = "Manages assigned resources effectively and takes responsibility for actions/behaviors to maximize organizational performance."
 examples = ["Lt Col Doe oversaw maintenance and operations reorganization within 6 months, results saved 360 workhours weekly and increased sortie generation by 10%. Additionally, Matt stood-up wing’s first fighter generation squadron 4 months early, overcoming maintainer shortage and enabling 3,100 sorties, 5,100 flying hours, and $107M flying-hour program."]
-examples_from = "sample OPB"
+examples_from = "2023 OPB overview"
 
 [[blocks.qualities]]
 name = "Stewardship"
@@ -137,7 +137,7 @@ cite = "Para 1.6.3.12.4"
 page = 45
 summary = "Demonstrates critical thinking and fosters innovation to find creative solutions and improve mission execution."
 examples = ["Matt overhauled squadron’s inspection program, eliminated over 100 workhours with reorganization, improved the unit’s quality of life, and saved $50K. He revolutionized COVID-19 operations setting an ACC benchmark for record low number of cases that saved 200 work hours, $73K for 68 Airmen, and maintained 100% squadron combat readiness."]
-examples_from = "sample OPB"
+examples_from = "2023 OPB overview"
 
 [[blocks.qualities]]
 name = "Decision Making"
@@ -201,7 +201,7 @@ page = 17
 summary = "The higher level reviewer's overall assessment, with an assignment or developmental education recommendation if there is one."
 phrases = ["THIS SECTION NOT USED"]
 examples = ["Combat-proven commander; Matt decisively led my premier fighter squadron through Russia deployment. Following Senior Developmental Education, Matt needs to command a group."]
-examples_from = "sample OPB"
+examples_from = "2023 OPB overview"
 
 [[blocks]]
 id = "hlr_strat"

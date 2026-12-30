@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="{{ accent }}"/><path d="M8 4h11l7 7v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="{{ on_accent }}"/><path d="M10 10h6v2h-6zM10 14h12v2H10zM10 20h8v4h-8z" fill="{{ accent }}"/><path d="M18 20h4v4h-4z" fill="{{ track }}"/></svg>
