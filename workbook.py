@@ -73,11 +73,21 @@ class Workbook:
         sheet.write(0, LEFT, title, self.style("bar", bold=True, font_size=16, font_color="on_bar", valign="vcenter", text_wrap=False))
         sheet.write_blank(0, last, None, self.style("bar"))
 
-    def wide(self, sheet, row, text, style, last=MARK2, width=140):
+    def cite(self, sheet, row, column, rule):
+        """The citation, linked to its page of the AFI."""
+        if rule["url"]:
+            sheet.write_url(row, column, rule["url"], self.box("rule", font_color="accent", underline=1), rule["cite"])
+        else:
+            sheet.write_string(row, column, "Advice", self.box("rule", font_color="muted"))
+
+    def wide(self, sheet, row, text, style, last=MARK2, width=140, url=""):
         """One cell across the sheet, tall enough for its text."""
         sheet.merge_range(row, LEFT, row, last, "", style)
         write = sheet.write_formula if text.startswith("=") else sheet.write_string
-        write(row, LEFT, text, style)
+        if url:
+            sheet.write_url(row, LEFT, url, style, text)
+        else:
+            write(row, LEFT, text, style)
         if not text.startswith("="):
             sheet.set_row(row, height(text, width))
 
@@ -123,7 +133,7 @@ class Workbook:
         sheet = self.sheets[block["id"]]
         self.bar(sheet, block["name"], MARK2)
         self.count(sheet, 0, MARK2, block, on_bar=True)
-        self.wide(sheet, 1, f"{block['summary']} {block['cite']}", self.style("chrome", font_color="muted"))
+        self.wide(sheet, 1, f"{block['summary']} {block['cite']}", self.style("chrome", font_color="muted"), url=block["url"])
         self.warn(sheet, 2, block)
         row = 3
         if block["kind"] == "area":
@@ -146,9 +156,8 @@ class Workbook:
             row += 1
             sheet.merge_range(row, LEFT, row, RIGHT, "", self.box("rule"))
             sheet.write_string(row, LEFT, rule["text"], self.box("rule"))
-            cite = "Advice" if rule["kind"] == "advice" else rule["cite"]
-            sheet.write_string(row, MARK2, cite, self.box("rule", font_color="muted"))
-            sheet.set_row(row, max(height(rule["text"], 125), height(cite, 17)))
+            self.cite(sheet, row, MARK2, rule)
+            sheet.set_row(row, max(height(rule["text"], 125), height(rule["cite"], 17)))
         row += 2
         if block["qualities"]:
             self.head(sheet, row, "Airman Leadership Qualities")
@@ -273,9 +282,10 @@ class Workbook:
             if rule["group"] != group:
                 group = rule["group"]
                 self.head(sheet, row, group, 3)
+                sheet.write(row, 3, "AFI text", self.style("chrome", bold=True))
                 row += 1
             sheet.write_string(row, 1, rule["text"], self.box("rule"))
-            sheet.write_string(row, 2, "Advice" if rule["kind"] == "advice" else rule["cite"], self.box("rule"))
+            self.cite(sheet, row, 2, rule)
             sheet.write_string(row, 3, rule["quote"], self.box("well", font_color="muted"))
             sheet.set_row(row, max(height(rule["text"], 60), height(rule["quote"], 80), height(rule["cite"], 25)))
             row += 1

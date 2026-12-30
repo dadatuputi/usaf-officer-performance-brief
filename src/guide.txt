@@ -1,7 +1,9 @@
 OFFICER PERFORMANCE BRIEF (OPB): GUIDE FOR AN AI AGENT
 
 Give this file to an AI agent and ask it to help write an OPB.
-{{ ("Unofficial. Checked " ~ about.checked ~ " against " ~ about.edition ~ ". The AFI wins over this guide. \"Para\" and \"Table\" references are to that AFI.") | wrap }}
+{{ ("Unofficial. Checked " ~ about.checked ~ " against " ~ about.edition ~ ". The AFI wins over this guide. \"Para\" and \"Table\" references are to that AFI:") | wrap }}
+{{ sources[0].url }}
+{{ ("rules.json, beside this guide on the site, links each rule to its page.") | wrap }}
 
 {{ ("For " ~ about.scope) | wrap }}
 

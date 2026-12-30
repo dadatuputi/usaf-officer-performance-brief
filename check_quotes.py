@@ -4,6 +4,7 @@
 
 Needs pdftotext (poppler-utils). A quote that is gone means the rule changed.
 A quote that moved means its paragraph number did.
+A wrong page breaks the link to the PDF.
 """
 import re
 import subprocess
@@ -20,11 +21,11 @@ def plain(text):
     return re.sub(r"\s+", "", text)
 
 
-def pdf_text(path, *options):
+def pdf_pages(path, *options):
     result = subprocess.run(["pdftotext", *options, path, "-"], capture_output=True, text=True, check=True)
-    lines = result.stdout.splitlines()
     # Running heads fall in the middle of paragraphs.
-    return "\n".join(l for l in lines if not re.search(r"^\s*\d*\s*AFI\s?36-2406 .*\d{4}\s*\d*\s*$", l))
+    head = re.compile(r"^\s*\d*\s*AFI\s?36-2406 .*\d{4}\s*\d*\s*$")
+    return ["\n".join(line for line in page.splitlines() if not head.search(line)) for page in result.stdout.split("\f")]
 
 
 def paragraphs(text):
@@ -43,22 +44,23 @@ def paragraphs(text):
 def quotes(rules):
     for rule in rules["rules"]:
         if rule["kind"] == "rule":
-            yield rule["id"], rule["cite"], rule["quote"]
+            yield rule["id"], rule["cite"], rule["quote"], rule["page"]
     for block in rules["blocks"]:
         if block["kind"] == "area":
-            yield block["id"], block["cite"], block["summary"]
+            yield block["id"], block["cite"], block["summary"], block["page"]
         for quality in block.get("qualities", []):
             # The AFI prints "manages relationship".
-            yield quality["name"], "Table 2.2", quality["definition"].rstrip(".s")
+            yield quality["name"], "Table 2.2", quality["definition"].rstrip(".s"), quality["page"]
 
 
 def main(pdf):
     rules = tomllib.loads(Path(__file__).with_name("rules.toml").read_text(encoding="utf-8"))
-    layout, flow = pdf_text(pdf, "-layout"), pdf_text(pdf)
-    whole = plain(layout) + plain(flow)
-    numbered = paragraphs(layout)
+    layout, flow = pdf_pages(pdf, "-layout"), pdf_pages(pdf)
+    whole = plain("\n".join(layout)) + plain("\n".join(flow))
+    numbered = paragraphs("\n".join(layout))
+    pages = [(plain(a), plain(b)) for a, b in zip(layout, flow)]
     problems = total = 0
-    for name, cite, quote in quotes(rules):
+    for name, cite, quote, page in quotes(rules):
         total += 1
         wanted = plain(quote)
         number = re.match(r"Para (\S+)$", cite)
@@ -66,6 +68,8 @@ def main(pdf):
             print(f"GONE   {name} ({cite}): {quote}")
         elif number and wanted not in numbered.get(number[1], ""):
             print(f"MOVED  {name}: not in {cite}")
+        elif page not in (found := [n for n, texts in enumerate(pages, 1) if any(wanted in text for text in texts)]):
+            print(f"PAGE   {name} ({cite}): now on page {' or '.join(map(str, found))}, not {page}")
         else:
             continue
         problems += 1

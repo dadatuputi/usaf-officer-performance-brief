@@ -94,7 +94,8 @@ article > * + * { margin-top: 8px; }
 
 .all-rules { padding: 0; list-style: none; }
 .all-rules li { padding: 10px 0; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
-.all-rules li:target { box-shadow: -4px 0 0 var(--accent); }
+.all-rules li:target { box-shadow: -8px 0 var(--well), -12px 0 var(--accent); }
+.all-rules a.cite { white-space: normal; }
 blockquote { margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--line); color: var(--muted); font-size: .9375rem; }
 .links { padding: 0; list-style: none; }
 .links li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 16px; align-items: center; border-top: 1px solid var(--line); }

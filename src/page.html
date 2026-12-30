@@ -13,8 +13,8 @@
 <link rel="describedby" href="{{ about.site }}llms.txt" type="text/markdown">
 <style>{{ css }}</style>
 </head>
-{%- macro cite(rule) -%}
-  {% if rule.kind == "advice" %}<a class="cite" href="#rule-{{ rule.id }}">Advice</a>{% else %}<a class="cite" href="#rule-{{ rule.id }}">{{ rule.cite }}</a>{% endif %}
+{%- macro cite(rule, page=false) -%}
+  {% if rule.kind == "advice" %}<span class="cite">Advice</span>{% else %}<a class="cite" href="{{ rule.url }}" target="_blank" rel="noopener">{{ rule.cite }}{% if page %}, PDF page {{ rule.page }}{% endif %}</a>{% endif %}
 {%- endmacro %}
 {%- macro field(id, label, rows) %}
       <div class="field">
@@ -55,7 +55,7 @@
         <button type="button" class="primary" data-copy="{{ block.id }}">Copy</button>
       </div>
       <div class="body">
-        <p class="summary">{{ block.summary }} <span class="cite">{{ block.cite }}</span></p>
+        <p class="summary">{{ block.summary }} {{ cite(block) }}</p>
         <ul class="warnings" data-warnings="{{ block.id }}" aria-live="polite"></ul>
         {% if block.kind != "area" %}
         {{ field(block.id ~ "-text", "Text", 7 if block.kind == "text" else 2) }}
@@ -88,12 +88,12 @@
     <div class="pane rules">
       <div class="head"><h3>Rules</h3></div>
       <ul class="body">
-        {% for rule in rules if block.id in rule.blocks %}<li>{{ rule.text }} {{ cite(rule) }}</li>{% endfor %}
+        {% for rule in rules if block.id in rule.blocks %}<li>{{ rule.text | urlize(target="_blank", rel="noopener") }} {{ cite(rule) }}</li>{% endfor %}
       </ul>
     </div>
     {% if block.qualities %}
     <div class="pane">
-      <div class="head"><h3>Airman Leadership Qualities</h3></div>
+      <div class="head"><h3>Airman Leadership Qualities</h3><a class="cite" href="{{ block.qualities[0].url }}" target="_blank" rel="noopener">Table 2.2</a></div>
       <dl class="body">
         {% for quality in block.qualities %}
         <dt>{{ quality.name }}</dt><dd>{{ quality.definition }}<details><summary>Verbs</summary>{{ quality.verbs }}</details></dd>
@@ -137,12 +137,12 @@
   <div class="pane">
     <div class="head"><h2>Rules</h2></div>
     <div class="body">
-      <p>{{ about.edition }}. Checked {{ about.checked }}.</p>
+      <p><a href="{{ sources[0].url }}" target="_blank" rel="noopener">{{ about.edition }}</a>. Checked {{ about.checked }}. Each citation opens the official PDF at its page.</p>
       {% for group, members in rules | groupby("order") %}
       <h3>{{ members[0].group }}</h3>
       <ul class="all-rules">
         {% for rule in members %}
-        <li id="rule-{{ rule.id }}"><span>{{ rule.text }}</span> <span class="cite">{{ "Advice" if rule.kind == "advice" else rule.cite }}</span>{% if rule.quote %}<blockquote>{{ rule.quote }}</blockquote>{% endif %}</li>
+        <li id="rule-{{ rule.id }}"><span>{{ rule.text | urlize(target="_blank", rel="noopener") }}</span> {{ cite(rule, true) }}{% if rule.quote %}<details><summary>AFI text</summary><blockquote>{{ rule.quote }}</blockquote></details>{% endif %}</li>
         {% endfor %}
       </ul>
       {% endfor %}
@@ -162,7 +162,7 @@
       </ul>
       <h3>Sources</h3>
       <ul class="links">
-        {% for source in sources %}<li><a href="{{ source.url }}">{{ source.name }}</a><span>{{ source.note }}</span></li>{% endfor %}
+        {% for source in sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener">{{ source.name }}</a><span>{{ source.note }}</span></li>{% endfor %}
       </ul>
       <h3>About</h3>
       <p>{{ about.scope }}</p>

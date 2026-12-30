@@ -322,7 +322,7 @@ def test_an_assistant_can_use_the_page(browser):
     assert answer == call("check_opb", {})
     blocks = {block["block"]: block for block in answer["blocks"]}
     assert [blocks[key]["text"] for key in ("duty", "mission", "people")] == ["Keep me", "My #1 captain. Second.", "Third."]
-    assert blocks["mission"]["warnings"] == [{"problem": "Ranking outside a stratification block", "word": "#", "cite": "Para 3.15.4"}]
+    assert blocks["mission"]["warnings"] == [{"problem": "Ranking outside a stratification block", "word": "#", "cite": "Para 3.15.4", "url": next(rule["url"] for rule in DATA["rules"] if rule["id"] == "strat-place")}]
     assert page.text_content("#toast span") == "2 blocks written"
     page.click("#toast button")
     assert page_result(page)["people"]["text"] == "Old Older"
@@ -340,13 +340,35 @@ def test_injected_script_is_refused(page):
     page.problems.clear()
 
 
+def test_citations_open_the_afi(page):
+    afi = DATA["sources"][0]["url"]
+    links = page.eval_on_selector_all("a.cite", "all => all.map((link) => [link.textContent, link.href, link.target])")
+    assert len(links) > len([rule for rule in DATA["rules"] if rule["kind"] == "rule"])
+    for text, url, target in links:
+        assert re.fullmatch(re.escape(afi) + r"#page=\d+", url), text
+        assert target == "_blank"
+    book = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
+    cited = [row[2] for row in book["Rules"].iter_rows(min_row=3) if re.match("Para|Table", str(row[2].value))]
+    assert len(cited) == len([rule for rule in DATA["rules"] if rule["kind"] == "rule"])
+    for cell in cited:
+        assert cell.hyperlink.target == afi
+        assert re.fullmatch(r"page=\d+", cell.hyperlink.location)
+
+
+def test_a_warning_links_to_its_rule_and_the_afi(page):
+    fill(page, {"mission": ("My #1 captain.", "")})
+    links = page.eval_on_selector_all("#mission .warnings a", "all => all.map((link) => link.getAttribute('href'))")
+    rule = next(rule for rule in DATA["rules"] if rule["id"] == "strat-place")
+    assert links == ["#rule-strat-place", rule["url"]]
+
+
 def test_guide_and_rules_match():
     text = " ".join((SITE / "opb-agent-guide.txt").read_text(encoding="ascii").split())
     for rule in DATA["rules"]:
         assert " ".join(rule["text"].split()) in text, rule["id"]
     html = (SITE / "index.html").read_text(encoding="utf-8")
     assert html.count('<li id="rule-') == len(DATA["rules"])
-    assert max(map(len, (SITE / "opb-agent-guide.txt").read_text().splitlines())) <= 80
+    assert max(map(len, (SITE / "opb-agent-guide.txt").read_text().replace(DATA["sources"][0]["url"], "").splitlines())) <= 80
 
 
 def test_examples_fit_their_limits():

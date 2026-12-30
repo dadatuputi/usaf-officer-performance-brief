@@ -61,6 +61,11 @@ def load():
             raise ValueError(f"rule {rule['id']} needs a cite and a quote")
         if unknown := set(rule["blocks"]) - set(ids):
             raise ValueError(f"rule {rule['id']} names unknown blocks {unknown}")
+    afi = data["sources"][0]["url"]
+    qualities = [quality for block in data["blocks"] for quality in block["qualities"]]
+    for item in data["blocks"] + data["rules"] + qualities:
+        item["url"] = f"{afi}#page={item['page']}" if item.get("kind") != "advice" else ""
+    urls = {rule["id"]: rule["url"] for rule in data["rules"]}
     cites = {rule["id"]: rule["cite"] for rule in data["rules"]}
     if len(cites) != len(data["rules"]):
         raise ValueError("two rules share an id")
@@ -70,7 +75,7 @@ def load():
         rule = check.get("rule", "")
         check.update(
             words=sorted(words(check), key=lambda word: not word["exact"]), blocks=blocks, allow=check.get("allow", []),
-            missing=check.get("missing", False), rule=rule, cite=cites[rule] if rule else "",
+            missing=check.get("missing", False), rule=rule, cite=cites[rule] if rule else "", url=urls[rule] if rule else "",
         )
     return data
 
@@ -110,7 +115,7 @@ def rules_json(data):
         "a space added at both ends, and every phrase in allow (with a space on each side) replaced by ' | '. A word found breaks the "
         "check. When missing is true, no word found breaks it."
     )
-    rules = [{key: rule[key] for key in ("id", "group", "kind", "text", "cite", "quote", "blocks")} for rule in data["rules"]]
+    rules = [{key: rule[key] for key in ("id", "group", "kind", "text", "cite", "url", "quote", "blocks")} for rule in data["rules"]]
     return json.dumps({"about": data["about"], "blocks": data["blocks"], "rules": rules, "how_to_check": method, "checks": data["checks"]}, ensure_ascii=False, indent=1) + "\n"
 
 

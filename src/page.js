@@ -147,12 +147,20 @@ function render() {
         const item = document.createElement("li");
         const name = document.createElement("b");
         name.textContent = check.text;
+        if (check.rule) {
+          const more = document.createElement("a");
+          more.href = `#rule-${check.rule}`;
+          more.append(check.text);
+          name.replaceChildren(more);
+        }
         item.append(name);
         if (word) item.append(`: ${word}`);
         if (check.rule) {
           const link = document.createElement("a");
           link.className = "cite";
-          link.href = `#rule-${check.rule}`;
+          link.href = check.url;
+          link.target = "_blank";
+          link.rel = "noopener";
           link.textContent = check.cite;
           item.append(" ", link);
         }
@@ -281,7 +289,7 @@ function report() {
       return {
         block: block.id, name: block.name, text, length: text.length, limit: block.limit,
         over_limit: Boolean(block.limit && text.length > block.limit),
-        warnings: warnings(block, text).map(({ check, word }) => ({ problem: check.text, word, cite: check.cite })),
+        warnings: warnings(block, text).map(({ check, word }) => ({ problem: check.text, word, cite: check.cite, url: check.url })),
       };
     }),
     notes: Object.fromEntries(notes.map(([id]) => [id, $(`notes-${id}`).value])),
