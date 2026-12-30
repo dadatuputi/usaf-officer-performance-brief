@@ -1,0 +1,26 @@
+# One look for the web page and the spreadsheet. The spreadsheet uses "light".
+# White or near-black, thin lines and one blue. Red marks only problems.
+
+[light]
+page = "#ffffff"
+soft = "#edf1f5"
+ink = "#14171a"
+muted = "#59616a"
+line = "#d6dade"
+edge = "#868f98"
+track = "#ced3d8"
+accent = "#0b57b0"
+on_accent = "#ffffff"
+bad = "#b3261e"
+
+[dark]
+page = "#121416"
+soft = "#212529"
+ink = "#eef0f2"
+muted = "#a5adb5"
+line = "#33383d"
+edge = "#6b747d"
+track = "#3f454b"
+accent = "#86b8ff"
+on_accent = "#0d1b2e"
+bad = "#ffaca3"

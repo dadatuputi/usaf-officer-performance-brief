@@ -1,0 +1,59 @@
+# Holds pull requests to the charter and the shared standards:
+# https://github.com/dadatuputi/tools
+name: Standards
+on:
+  push:
+    branches: [master]
+    paths: ['.github/**']
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: standards-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pull-request:
+    name: Charter and title
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TITLE: ${{ github.event.pull_request.title }}
+      BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - name: The title follows Conventional Commits
+        run: |
+          types='feat|fix|perf|refactor|docs|test|ci|build|chore|style|revert'
+          if [ "${#TITLE}" -gt 72 ] || ! grep -qE "^($types)(\([^)]+\))?!?: .+" <<< "$TITLE"; then
+            echo "::error::Title the pull request 'type: description', at most 72 characters."
+            exit 1
+          fi
+      - name: The body names the charter version and principles
+        run: |
+          line=$(tr -d '\r' <<< "$BODY" | grep -m1 -E '^Charter: v[0-9]+\.[0-9]+\.[0-9]+, (n/a|C[0-9]+|ZT[0-9]+)') || {
+            echo "::error::Add a line such as 'Charter: v1.3.0, C1, C2 (reason)' to the description."
+            exit 1
+          }
+          used=$(cut -d' ' -f2 <<< "$line" | tr -d 'v,')
+          latest=$(curl -fsSL --max-time 20 https://raw.githubusercontent.com/dadatuputi/tools/main/charter/CHARTER.md | grep -oP '^\*\*Version \K[0-9.]+' | head -1) || true
+          if [ -n "$latest" ] && [ "${used%.*}" != "${latest%.*}" ]; then
+            echo "::warning::Checked against charter v$used. The newest is v$latest."
+          fi
+
+  workflows:
+    name: Workflow security
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          min-severity: medium
+          advanced-security: false # fail the check instead of uploading findings

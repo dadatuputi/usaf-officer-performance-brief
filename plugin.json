@@ -1,0 +1,5 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "opb",
+  "description": "Drafts, revises and checks an Air Force Officer Performance Brief (OPB) against AFI 36-2406"
+}

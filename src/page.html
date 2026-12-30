@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{ csp }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Write an Air Force Officer Performance Brief against the rules of AFI 36-2406. Works offline.">
+{% if webmcp_token %}
+<meta http-equiv="origin-trial" content="{{ webmcp_token }}">
+{% endif %}
+<title>{{ about.title }}</title>
+<link rel="icon" href="data:,">
+<link rel="describedby" href="{{ about.site }}llms.txt" type="text/markdown">
+<style>{{ css }}</style>
+</head>
+{%- macro cite(rule, page=false) -%}
+  {% if rule.kind == "advice" %}<span class="cite">Advice</span>{% else %}<a class="cite" href="{{ rule.url }}" target="_blank" rel="noopener">{{ rule.cite }}{% if page %}, PDF page {{ rule.page }}{% endif %}</a>{% endif %}
+{%- endmacro %}
+{%- macro field(id, label, rows) %}
+      <div class="field">
+        <div class="label"><label for="{{ id }}">{{ label }}</label>{% if rows == 3 %}<span class="count" data-length="{{ id }}">0</span>{% endif %}</div>
+        <textarea id="{{ id }}" rows="{{ rows }}" spellcheck="true"></textarea>
+      </div>
+{%- endmacro %}
+<body>
+<header class="bar">
+  <h1>OPB worksheet</h1>
+  <div class="actions">
+    <button type="button" popovertarget="notes-panel">Notes</button>
+    <button type="button" id="open">Open</button>
+    <button type="button" id="save">Save</button>
+    <button type="button" id="clear">Clear</button>
+  </div>
+</header>
+<div class="picker"><label for="pick">Section</label>
+  <select id="pick">
+    {% for block in blocks %}<option value="{{ block.id }}">{{ block.name }}</option>{% endfor %}
+    {% for id, name in extras %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+  </select>
+  <button type="button" popovertarget="notes-panel">Notes</button>
+</div>
+<div class="frame">
+<nav aria-label="Sections">
+  {% for author, name in writers.items() %}
+  <h2>{{ name }}</h2>
+  {% for block in blocks if block.author == author %}
+  <a href="#{{ block.id }}"><span>{{ block.name }}</span><span class="count" data-total="{{ block.id }}"></span>{% if block.limit %}<i class="meter" data-meter="{{ block.id }}"></i>{% endif %}</a>
+  {% endfor %}
+  {% endfor %}
+  <h2>Finish</h2>
+  {% for id, name in extras %}<a href="#{{ id }}"><span>{{ name }}</span></a>{% endfor %}
+</nav>
+<main>
+{% for block in blocks %}
+<section id="{{ block.id }}" class="view" data-kind="{{ block.kind }}">
+  <div class="write">
+    <div class="pane">
+      <div class="head">
+        <h2>{{ block.name }}</h2>
+        <span class="count big" data-total="{{ block.id }}"></span>
+        <button type="button" class="primary" data-copy="{{ block.id }}">Copy</button>
+      </div>
+      <div class="body">
+        <p class="summary">{{ block.summary }} {{ cite(block) }}</p>
+        <ul class="warnings" data-warnings="{{ block.id }}" aria-live="polite"></ul>
+        {% if block.kind != "area" %}
+        {{ field(block.id ~ "-text", "Text", 5 if block.kind == "text" else 2) }}
+        {% if block.phrases %}
+        <div class="label" id="{{ block.id }}-wording">Wording from the AFI</div>
+        <div class="phrases" role="group" aria-labelledby="{{ block.id }}-wording">
+          {% for phrase in block.phrases %}<button type="button" data-phrase="{{ phrase }}" data-for="{{ block.id }}">{{ phrase }}</button>{% endfor %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="statements">
+          {% for n in (1, 2) %}
+          <fieldset aria-label="Statement {{ n }}">
+            {{ field(block.id ~ "-" ~ n, "Statement " ~ n, 3) }}
+            <details class="working"><summary>Action, impact and qualities<span class="count" data-working="{{ block.id }}-{{ n }}"></span></summary>
+            <div class="halves">{% for id, name in working %}{{ field(block.id ~ "-" ~ n ~ "-" ~ id, name, 2) }}{% endfor %}</div>
+            <div class="label" id="{{ block.id }}-{{ n }}-q">Qualities shown</div>
+            <div class="qualities" role="group" aria-labelledby="{{ block.id }}-{{ n }}-q">
+              {% for quality in block.qualities %}<label><input type="checkbox" name="{{ block.id }}-{{ n }}-qualities" value="{{ quality.name }}">{{ quality.name }}</label>{% endfor %}
+            </div>
+            </details>
+          </fieldset>
+          {% endfor %}
+        </div>
+        <button type="button" data-swap="{{ block.id }}">Swap statements</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="reference">
+    <div class="pane rules">
+      <div class="head"><h3>Rules</h3></div>
+      <ul class="body">
+        {% for rule in rules if block.id in rule.blocks %}<li>{{ rule.text | urlize(target="_blank", rel="noopener") }} {{ cite(rule) }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% if block.qualities %}
+    <div class="pane">
+      <div class="head"><h3>Airman Leadership Qualities</h3><a class="cite" href="{{ block.qualities[0].url }}" target="_blank" rel="noopener">Table 2.2</a></div>
+      <dl class="body">
+        {% for quality in block.qualities %}
+        <dt>{{ quality.name }}</dt><dd>{{ quality.definition }}<details{% if loop.first %} open{% endif %}><summary>Verbs</summary>
+          <div class="verbs">{% for verb in quality.verbs %}<button type="button" data-verb="{{ verb }}">{{ verb }}</button>{% endfor %}</div>
+          <p class="cite">From {% for source in sources if "verbs" in source %}<a class="cite" href="{{ source.url }}" target="_blank" rel="noopener">{{ source.verbs }}</a>{% if not loop.last %} and {% endif %}{% endfor %}</p>
+        </details></dd>
+        {% endfor %}
+      </dl>
+    </div>
+    {% endif %}
+    <div class="pane example">
+      <div class="head"><h3>Example{% if block.examples | length > 1 %}s{% endif %}</h3><span class="cite">{{ block.examples_from }}</span></div>
+      <div class="body">{% for example in block.examples %}<p>{{ example }}{% if block.limit %} <span class="cite">{{ example | length }} characters</span>{% endif %}</p>{% endfor %}</div>
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<section id="report" class="view single">
+  <div class="pane">
+    <div class="head"><h2>Report</h2><button type="button" id="print">Print</button><button type="button" data-copy="agent" title="Copies the writing guide, its rules and your draft with notes. Paste it into an AI chat and ask for help with your OPB.">Copy for an AI agent</button><button type="button" class="primary" data-copy="all">Copy all</button></div>
+    <div class="body">
+      {% for block in blocks %}
+      <article>
+        <div class="label"><h3><a href="#{{ block.id }}">{{ block.name }}</a></h3><span class="count" data-total="{{ block.id }}"></span><button type="button" data-copy="{{ block.id }}" aria-label="Copy {{ block.name }}">Copy</button></div>
+        <ul class="warnings" data-warnings="{{ block.id }}"></ul>
+        <p class="final" data-final="{{ block.id }}"></p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="rules" class="view single">
+  <div class="pane">
+    <div class="head"><h2>Rules</h2></div>
+    <div class="body">
+      <p><a href="{{ sources[0].url }}" target="_blank" rel="noopener">{{ about.edition }}</a>. Checked {{ about.checked }}. Each citation opens the official PDF at its page.</p>
+      {% for group, members in rules | groupby("order") %}
+      <h3>{{ members[0].group }}</h3>
+      <ul class="all-rules">
+        {% for rule in members %}
+        <li id="rule-{{ rule.id }}"><span>{{ rule.text | urlize(target="_blank", rel="noopener") }}</span> {{ cite(rule, true) }}{% if rule.quote %}<details><summary>AFI text</summary><blockquote>{{ rule.quote }}</blockquote></details>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+      <h3>Character limits</h3>
+      <p>{{ about.limits }}</p>
+    </div>
+  </div>
+</section>
+
+<section id="sources" class="view single">
+  <div class="pane">
+    <div class="head"><h2>Sources and downloads</h2></div>
+    <div class="body">
+      <h3>Downloads</h3>
+      <ul class="links">
+        {% for file, name, note in downloads %}<li><a href="{{ about.site }}{{ file }}" download="{{ 'opb-worksheet.html' if file == 'index.html' else file }}">{{ name }}</a><span>{{ note }}</span></li>{% endfor %}
+      </ul>
+      <h3>Sources</h3>
+      <ul class="links">
+        {% for source in sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener">{{ source.name }}</a><span>{{ source.note }}</span></li>{% endfor %}
+      </ul>
+      <h3>About</h3>
+      <p>{{ about.scope }}</p>
+      <p>Unofficial. <a href="{{ about.repository }}">Source code and issues</a></p>
+    </div>
+  </div>
+</section>
+<aside id="notes-panel" popover="manual" aria-label="Notes">
+  <div class="head"><label for="notes">Notes</label><button type="button" popovertarget="notes-panel" popovertargetaction="hide">Close</button></div>
+  <textarea id="notes" rows="8" spellcheck="true" autofocus></textarea>
+</aside>
+<p class="privacy">Text stays on this page until you copy it, save it, or let an assistant in your browser read it.</p>
+</main>
+</div>
+
+<dialog id="open-dialog" aria-labelledby="open-title">
+  <form method="dialog">
+    <h2 id="open-title">Open a draft</h2>
+    <label for="draft">Text of a saved draft, or an AI agent's answer</label>
+    <textarea id="draft" rows="10"></textarea>
+    <p id="open-error" class="error" role="alert"></p>
+    <div class="actions">
+      <label class="file">Choose file<input type="file" id="file" accept=".txt,.md,text/plain,text/markdown"></label>
+      <button value="cancel">Cancel</button>
+      <button type="button" class="primary" id="open-draft">Open</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script type="application/json" id="data">{{ data }}</script>
+<script>{{ js }}</script>
+</body>
+</html>
