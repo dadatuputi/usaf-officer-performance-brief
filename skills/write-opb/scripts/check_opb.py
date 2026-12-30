@@ -30,8 +30,9 @@ def load(path=RULES):
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     ids = [block["id"] for block in data["blocks"]]
     for block in data["blocks"]:
-        for key, default in {"limit": None, "phrases": [], "qualities": []}.items():
+        for key, default in {"phrases": [], "qualities": []}.items():
             block.setdefault(key, default)
+        block["limit_url"] = next(source["url"] for source in data["sources"] if source.get("limits") == block["limit_from"])
     for rule in data["rules"]:
         rule.setdefault("blocks", [])
         rule.setdefault("quote", "")
@@ -108,8 +109,8 @@ def main():
     for block in data["blocks"]:
         text = texts.get(block["id"], "")
         limit = block["limit"]
-        over = f", {len(text) - limit} over the limit" if limit and len(text) > limit else ""
-        print(f"{block['name']}: {len(text)}" + (f"/{limit}" if limit else "") + f" characters{over}")
+        over = f", {len(text) - limit} over the limit ({block['limit_from']})" if len(text) > limit else ""
+        print(f"{block['name']}: {len(text)}/{limit} characters{over}")
         for check, word in problems(data, block["id"], text):
             print(f"  - {check['text']}" + (f": {word}" if word else "") + (f" ({check['cite']})" if check["cite"] else ""))
 

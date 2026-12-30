@@ -39,7 +39,7 @@ Done means: every block is filled or marked, each statement has an action and an
 
 ## Blocks
 
-The AFI says only "the space provided". The 350 and 250 limits come from the 2023 OPB overview, and 450 from the original worksheet. myEval has the final say.
+The AFI gives no number of characters: comments are "limited to the space provided", and it sets no length for mandatory comments or stratifications. The 350 for each performance area, 350 for mandatory comments and 250 for the HLR assessment come from the Air Force's 2023 OPB overview, which describes the blocks in myEval. The 450 for the duty description and 45 for each stratification are what fits on AF Form 715 (26 March 2026), the offline version. myEval has the final say.
 
 ### Duty description (limit 450)
 
@@ -106,7 +106,7 @@ Table 3.1, item 19. Written by the Rater. Fitness for every officer. Command cli
   - `The Ratee exercised effective oversight of military privatized housing.`
   - `The Ratee was not effective in oversight of military privatized housing.`
 
-### Rater stratification
+### Rater stratification (limit 45)
 
 Table 3.1, item 14. Written by the Rater. The officer's rank among peers, if the rater gives one.
 
@@ -137,7 +137,7 @@ Table 3.1, item 26. Written by the HLR. The higher level reviewer's overall asse
 - Wording:
   - `THIS SECTION NOT USED`
 
-### HLR stratification
+### HLR stratification (limit 45)
 
 Table 3.1, item 24. Written by the HLR. The officer's rank among peers, if the higher level reviewer (HLR) gives one.
 
@@ -150,6 +150,8 @@ Table 3.1, item 24. Written by the HLR. The officer's rank among peers, if the h
 ## Every performance statement, in the four areas and the HLR assessment
 
 - Write at least one performance statement: a standalone sentence with the officer's action and its impact, result or outcome. (Para 1.3.3.2)
+- Comments fit the space provided. The AFI gives no number of characters. (Table 3.1, item 15)
+- Write the OPB in myEval. AF Form 715 is only for an approved exception. (Para 1.3.3.1)
 - THIS SECTION NOT USED may stand in for a performance statement. (Para 1.3.3.2)
 - White space is authorized, so a short block can stay short. (Para 1.3.3.2)
 - Give clear examples of both what was done and how it was done. (Para 1.6.3.12)
@@ -197,30 +199,39 @@ SORTING
 <each fact: area, block, or LEFT OUT and why>
 
 DUTY DESCRIPTION (limit 450)
+
 <text>
 
 EXECUTING THE MISSION (limit 350)
+
 <text>
 
 LEADING PEOPLE (limit 350)
+
 <text>
 
 MANAGING RESOURCES (limit 350)
+
 <text>
 
 IMPROVING THE UNIT (limit 350)
+
 <text>
 
 MANDATORY COMMENTS (limit 350)
+
 <text>
 
-RATER STRATIFICATION
+RATER STRATIFICATION (limit 45)
+
 <text>
 
 HLR ASSESSMENT (limit 250)
+
 <text>
 
-HLR STRATIFICATION
+HLR STRATIFICATION (limit 45)
+
 <text>
 
 STILL NEEDED

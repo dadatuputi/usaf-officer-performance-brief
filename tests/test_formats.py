@@ -48,7 +48,7 @@ DRAFTS = {
     },
     "breaks": {
         "duty": "Senior leader; retirement pending. Earned an MBA, pregnant wife",
-        "rater_strat": "Top 5%/50 CGOs of the Quarter", "hlr_strat": "#1/50 as Sq CGO of the Quarter",
+        "rater_strat": "Top 5%/50 CGOs of the Quarter", "hlr_strat": "#1/50 as Sq CGO of the Quarter, #2/9 Flight/CCs",
         "mission": ("My #1 captain, promote now!!", "PFA 95; [NEED: result]"),
         "people": ("Hurt in surgery, injured twice", "Finished ACSC and a master’s degree."),
         "resources": ("a" * 200, "b" * 150), "unit": ("a" * 175, "b" * 174),
@@ -154,7 +154,7 @@ def test_warnings_find_what_they_should(page):
     for key, words in {
         "duty": ["senior", "retirement", "mba", "pregnan…", "wife"], "rater_strat": ["%", "cgo…", "of the quarter"],
         "mission": ["#", "promot…", "!!", "pfa", "need"], "people": ["surgery", "master's"],
-        "resources": ["1 over the limit"], "mandatory": ["No fitness comment"], "hlr": ["senior", "medal", "over the limit"],
+        "resources": ["1 over the limit (2023 OPB overview)"], "hlr_strat": ["2 over the limit (AF Form 715)"], "mandatory": ["No fitness comment"], "hlr": ["senior", "medal", "over the limit"],
     }.items():
         for word in words:
             assert word in found[key], key
@@ -358,6 +358,8 @@ def test_a_warning_links_to_its_rule_and_the_afi(page):
     links = page.eval_on_selector_all("#mission .warnings a", "all => all.map((link) => link.getAttribute('href'))")
     rule = next(rule for rule in DATA["rules"] if rule["id"] == "strat-place")
     assert links == ["#rule-strat-place", rule["url"]]
+    fill(page, {"rater_strat": "#" * 46})
+    assert page.get_attribute("#rater_strat .warnings a.cite", "href").endswith("/af715.pdf")
 
 
 def test_guide_and_rules_match():
@@ -370,7 +372,7 @@ def test_guide_and_rules_match():
 
 def test_examples_fit_their_limits():
     for block in DATA["blocks"]:
-        for example in block["examples"] if block["limit"] else []:
+        for example in block["examples"]:
             assert len(example) <= block["limit"], block["id"]
 
 
@@ -442,7 +444,7 @@ def test_the_section_list_is_on_every_sheet(sheets):
         shown = {row[0]: row[1] for row in sheets["breaks"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
         assert (shown["Improving the Unit"], shown["Managing Resources"]) == ("350/350", "1 warning")
         shown = {row[0]: row[1] for row in sheets["clean"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
-        assert [shown[block] for block in ("Managing Resources", "Rater stratification", "HLR stratification")] == ["Not used", "Filled", "Not used"]
+        assert [shown[block] for block in ("Managing Resources", "Rater stratification", "HLR stratification")] == ["Not used", "24/45", "Not used"]
 
 
 def test_the_section_list_counts_and_warns(page):
@@ -456,7 +458,7 @@ def test_the_section_list_counts_and_warns(page):
         assert not page.is_visible("[data-meter='hlr']")
     fill(page, {"hlr": "", "rater_strat": "#3/7 Capts"})
     assert page.is_visible("[data-meter='hlr']")
-    assert (page.text_content("nav [data-total='hlr']"), page.text_content("nav [data-total='rater_strat']")) == ("0/250", "Filled")
+    assert (page.text_content("nav [data-total='hlr']"), page.text_content("nav [data-total='rater_strat']")) == ("0/250", "10/45")
     page.click("nav a[href='#mission']")
     page.click("#mission .working summary >> nth=0")
     page.fill("#mission-1-action", "Led them")
@@ -492,9 +494,9 @@ def test_every_sheet_shows_the_result(sheets):
             text, warnings = result[key]["text"], "   •   ".join(result[key]["warnings"])
             sheet, limit = book[block["name"]], block["limit"]
             unused = text.upper() in DATA["about"]["unused"]
-            length = "Not used" if unused else f"{len(text)}/{limit}" if limit else "Filled" if text else None
-            assert (sheet["H3"].value or None) == length, (name, key)
-            assert [block["name"], length] in report or [block["name"]] in report and not length, (name, key)
+            length = "Not used" if unused else f"{len(text)}/{limit}"
+            assert sheet["H3"].value == length, (name, key)
+            assert [block["name"], length] in report, (name, key)
             for shown in filter(None, (text, warnings)):
                 assert [shown] in report, (name, key)
             assert not warnings or warnings in [cell for row in sheet.iter_rows(values_only=True) for cell in row], (name, key)
@@ -502,16 +504,15 @@ def test_every_sheet_shows_the_result(sheets):
                 for n, statement in enumerate(DRAFTS[name].get(key, ("", "")), 1):
                     cell = sheet[places[block["name"]][f"Statement {n}"]]
                     assert sheet.cell(cell.row - 2, 9).value == len(" ".join(statement.split())), (name, key, n)
-            if limit:
-                for each in book.worksheets[:-1]:
-                    row = next(cell.row for (cell,) in each.iter_rows(min_col=2, max_col=2) if cell.value == block["name"])
-                    assert each.cell(row + 1, 2).value == (0 if unused else len(text)), (name, key, each.title)
+            for each in book.worksheets[:-1]:
+                row = next(cell.row for (cell,) in each.iter_rows(min_col=2, max_col=2) if cell.value == block["name"])
+                assert each.cell(row + 1, 2).value == (0 if unused else len(text)), (name, key, each.title)
 
 
 def test_meters_links_and_lists():
     """Read from the file itself, since openpyxl drops the solid Excel meters when it saves."""
     book = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
-    limits = [block["limit"] for block in BLOCKS.values() if block["limit"]]
+    limits = [block["limit"] for block in BLOCKS.values()]
     with zipfile.ZipFile(SITE / "opb-worksheet.xlsx") as file:
         raw = [file.read(f"xl/worksheets/sheet{n}.xml").decode() for n in range(1, len(book.sheetnames) + 1)]
     for sheet, xml in zip(book.worksheets[:-1], raw):

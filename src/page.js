@@ -14,9 +14,17 @@ function finalText(block) {
 
 // What the section list and the headings say about a block.
 function lengthOf(block, text) {
-  if (unused.includes(text.toUpperCase())) return "Not used";
-  if (block.limit) return `${text.length}/${block.limit}`;
-  return text ? "Filled" : "";
+  return unused.includes(text.toUpperCase()) ? "Not used" : `${text.length}/${block.limit}`;
+}
+
+function citation(text, url) {
+  const link = document.createElement("a");
+  link.className = "cite";
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = text;
+  return link;
 }
 
 function warnings(block, text) {
@@ -35,7 +43,7 @@ function warnings(block, text) {
 
 const sections = blocks.flatMap((block) => {
   const name = block.name.toUpperCase();
-  const own = [{ name: block.limit ? `${name} (limit ${block.limit})` : name, block, key: name }];
+  const own = [{ name: `${name} (limit ${block.limit})`, block, key: name }];
   if (block.kind !== "area") return own;
   return own.concat([1, 2].flatMap((n) => [["qualities", "Qualities"], ...working].map(([id, label]) => {
     const heading = `${name}: STATEMENT ${n} ${label.toUpperCase()}`;
@@ -143,7 +151,7 @@ function change(message, action) {
 function render() {
   for (const block of blocks) {
     const text = finalText(block);
-    const over = block.limit && text.length > block.limit;
+    const over = text.length > block.limit;
     const found = warnings(block, text);
     const problems = found.length + (over ? 1 : 0);
     for (const node of all(`[data-meter="${block.id}"]`)) {
@@ -170,22 +178,14 @@ function render() {
         }
         item.append(name);
         if (word) item.append(`: ${word}`);
-        if (check.rule) {
-          const link = document.createElement("a");
-          link.className = "cite";
-          link.href = check.url;
-          link.target = "_blank";
-          link.rel = "noopener";
-          link.textContent = check.cite;
-          item.append(" ", link);
-        }
+        if (check.rule) item.append(" ", citation(check.cite, check.url));
         return item;
       });
       if (over) {
         const item = document.createElement("li");
         const name = document.createElement("b");
         name.textContent = `${text.length - block.limit} over the limit`;
-        item.append(name);
+        item.append(name, " ", citation(block.limitFrom, block.limitUrl));
         items.unshift(item);
       }
       // Rewriting an unchanged list would make a screen reader repeat it.
@@ -328,8 +328,8 @@ function report() {
     blocks: blocks.map((block) => {
       const text = finalText(block);
       return {
-        block: block.id, name: block.name, text, length: text.length, limit: block.limit,
-        over_limit: Boolean(block.limit && text.length > block.limit),
+        block: block.id, name: block.name, text, length: text.length, limit: block.limit, limit_from: block.limitFrom,
+        over_limit: text.length > block.limit,
         warnings: warnings(block, text).map(({ check, word }) => ({ problem: check.text, word, cite: check.cite, url: check.url })),
       };
     }),
