@@ -20,6 +20,8 @@ scope = "Air Force officers: Regular Air Force, Reserve and Air National Guard. 
 # Table 3.1 and Table 2.2 were revised by the memo at the front of the PDF.
 
 # Blocks, in the order of the myEval page --------------------------------------------
+# A block that says only one of these is not used, so its length means nothing.
+unused = ["THIS SECTION NOT USED", "THE RATER IS ALSO THE HLR", "RATER IS ALSO THE HLR"]
 
 [[blocks]]
 id = "duty"

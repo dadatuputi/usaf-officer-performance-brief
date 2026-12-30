@@ -1,5 +1,5 @@
 "use strict";
-const { blocks, checks, working, title, guide } = JSON.parse(document.getElementById("data").textContent);
+const { blocks, checks, unused, working, title, guide } = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
@@ -10,6 +10,13 @@ const join = (parts) => parts.map(clean).filter(Boolean).join(" ");
 
 function finalText(block) {
   return block.kind === "area" ? join([$(`${block.id}-1`).value, $(`${block.id}-2`).value]) : clean($(`${block.id}-text`).value);
+}
+
+// What the section list and the headings say about a block.
+function lengthOf(block, text) {
+  if (unused.includes(text.toUpperCase())) return "Not used";
+  if (block.limit) return `${text.length}/${block.limit}`;
+  return text ? "Filled" : "";
 }
 
 function warnings(block, text) {
@@ -140,13 +147,14 @@ function render() {
     const found = warnings(block, text);
     const problems = found.length + (over ? 1 : 0);
     for (const node of all(`[data-meter="${block.id}"]`)) {
+      node.hidden = lengthOf(block, text) === "Not used";
       node.style.setProperty("--full", `${Math.min(100, (text.length / block.limit) * 100)}%`);
       node.classList.toggle("over", Boolean(problems));
     }
     for (const node of all(`[data-total="${block.id}"]`)) {
       const inNav = node.closest("nav");
       if (inNav && problems) node.textContent = `${problems} ${problems === 1 ? "warning" : "warnings"}`;
-      else node.textContent = block.limit ? `${text.length}/${block.limit}` : inNav && !text ? "" : String(text.length);
+      else node.textContent = lengthOf(block, text);
       node.classList.toggle("over", Boolean(inNav ? problems : over));
     }
     for (const list of all(`[data-warnings="${block.id}"]`)) {

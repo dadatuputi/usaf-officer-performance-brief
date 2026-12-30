@@ -18,7 +18,7 @@
 {%- endmacro %}
 {%- macro field(id, label, rows) %}
       <div class="field">
-        <div class="label"><label for="{{ id }}">{{ label }}</label>{% if rows > 2 %}<span class="count" data-length="{{ id }}">0</span>{% endif %}</div>
+        <div class="label"><label for="{{ id }}">{{ label }}</label>{% if rows == 3 %}<span class="count" data-length="{{ id }}">0</span>{% endif %}</div>
         <textarea id="{{ id }}" rows="{{ rows }}" spellcheck="true"></textarea>
       </div>
 {%- endmacro %}

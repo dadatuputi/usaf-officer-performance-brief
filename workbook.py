@@ -145,13 +145,14 @@ class Workbook:
             sheet.write_blank(row, COUNT, None, right)
             return unit + 1
         line = self.line(block)
-        length, found = f"'Calc'!$D${line}", f"'Calc'!$E${line}"
+        found = f"'Calc'!$E${line}"
         many = f'LEN({found})-LEN(SUBSTITUTE({found},CHAR(10),""))+1'
-        shown = f'{length}&"/{block["limit"]}"' if block["limit"] else f'IF({length}=0,"",{length}&"")'
-        sheet.write_formula(row, COUNT, f'=IF({found}="",{shown},{many}&IF({many}=1," warning"," warnings"))', right, "")
+        sheet.write_formula(row, COUNT, f'=IF({found}="",{self.length(block)},{many}&IF({many}=1," warning"," warnings"))', right, "")
         sheet.conditional_format(row, COUNT, row, COUNT, {"type": "formula", "criteria": f'={found}<>""', "format": self.red})
         if block["limit"]:
-            sheet.write_formula(row + 1, NAME, f"={length}", self.style(bg_color="track", font_size=1, font_color="track", num_format=";;;"), 0)
+            sheet.write_formula(row + 1, NAME, f"=IF({self.unused(block)},0,'Calc'!$D${line})", self.style(bg_color="track", font_size=1, font_color="track", num_format=";;;"), 0)
+            hide = self.book.add_format({"bg_color": self.theme["page"]})
+            sheet.conditional_format(row + 1, NAME, row + 1, NAME, {"type": "formula", "criteria": f"={self.unused(block)}", "format": hide})
             sheet.conditional_format(row + 1, NAME, row + 1, NAME, {
                 "type": "data_bar", "data_bar_2010": True, "bar_only": True, "bar_solid": True, "bar_no_border": True, "bar_color": self.theme["accent"],
                 "min_type": "num", "min_value": 0, "max_type": "num", "max_value": block["limit"],
@@ -163,13 +164,22 @@ class Workbook:
         self.styles.setdefault("red", self.book.add_format({"font_color": self.theme["bad"], "bold": True}))
         return self.styles["red"]
 
-    def count(self, sheet, unit, column, block, count=1, **options):
-        """The length of the finished text, red when it is over the limit."""
-        form = f'0"/{block["limit"]}"' if block["limit"] else "0"
-        self.merged(sheet, unit, column, column, count, f"='Calc'!$D${self.line(block)}", self.style(num_format=form, align="right", font_color="muted", text_wrap=False, **options))
+    def unused(self, block):
+        text = f"UPPER('Calc'!$B${self.line(block)})"
+        return f"OR({','.join(f'{text}={quoted(phrase)}' for phrase in self.data['about']['unused'])})"
+
+    def length(self, block):
+        """What to say about the length of the finished text, as lengthOf in src/page.js."""
+        number = f"'Calc'!$D${self.line(block)}"
+        shown = f'{number}&"/{block["limit"]}"' if block["limit"] else f'IF({number}=0,"","Filled")'
+        return f'IF({self.unused(block)},"Not used",{shown})'
+
+    def count(self, sheet, unit, first, last, block, count=1, **options):
+        """The length, red when it is over the limit."""
+        self.merged(sheet, unit, first, last, count, f"={self.length(block)}", self.style(align="right", font_color="muted", text_wrap=False, **options))
         if block["limit"]:
             row = tall(unit)
-            sheet.conditional_format(row, column, row, column, {"type": "cell", "criteria": ">", "value": block["limit"], "format": self.red})
+            sheet.conditional_format(row, first, row, first, {"type": "formula", "criteria": f"='Calc'!$D${self.line(block)}>{block['limit']}", "format": self.red})
 
     def warn(self, sheet, unit, block, last):
         return self.merged(sheet, unit, LEFT, last, 2, f"=SUBSTITUTE('Calc'!$E${self.line(block)},CHAR(10),\"   •   \")", self.style(font_color="bad", bold=True))
@@ -190,9 +200,7 @@ class Workbook:
     def block(self, block):
         sheet = self.sheets[block["id"]]
         self.title(sheet, block["name"], RIGHT - 1)
-        self.merged(sheet, 0, RIGHT, MARK2, 2, f"='Calc'!$D${self.line(block)}", self.style(num_format=f'0"/{block["limit"]}"' if block["limit"] else "0", align="right", valign="vcenter", font_size=14, font_color="muted"))
-        if block["limit"]:
-            sheet.conditional_format(tall(0), RIGHT, tall(0), RIGHT, {"type": "cell", "criteria": ">", "value": block["limit"], "format": self.red})
+        self.count(sheet, 0, RIGHT, MARK2, block, 2, valign="vcenter", font_size=14)
         summary = f"{block['summary']} {block['cite']}"
         unit = self.merged(sheet, 2, LEFT, MARK2, units(summary, 78), summary, self.style(font_color="muted"), block["url"])
         unit = self.warn(sheet, unit, block, MARK2)
@@ -309,7 +317,7 @@ class Workbook:
     def views(self):
         sheet, unit = self.report, self.title(self.report, "Report", MARK)
         for block in self.data["blocks"]:
-            self.count(sheet, unit, MARK, block, top=1, top_color="line")
+            self.count(sheet, unit, MARK, MARK, block, top=1, top_color="line")
             unit = self.merged(sheet, unit, LEFT, LEFT, 1, block["name"], self.ruled(bold=True, font_size=13, font_color="accent"), f"internal:'{block['name']}'!{self.starts[block['name']]}")
             unit = self.merged(sheet, unit, LEFT, MARK, units("x" * (block["limit"] or 1), 88), f"='Calc'!$B${self.line(block)}", self.style())
             unit = self.warn(sheet, unit, block, MARK)

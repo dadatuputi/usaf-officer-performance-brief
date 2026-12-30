@@ -60,7 +60,7 @@ def page(data, theme, guide_text):
     css = colors(theme) + (source / "page.css").read_text(encoding="utf-8")
     js = (source / "page.js").read_text(encoding="utf-8")
     embedded = {
-        "title": "OFFICER PERFORMANCE BRIEF DRAFT", "working": WORKING, "checks": data["checks"], "guide": guide_text,
+        "title": "OFFICER PERFORMANCE BRIEF DRAFT", "working": WORKING, "checks": data["checks"], "unused": data["about"]["unused"], "guide": guide_text,
         "blocks": [{"id": b["id"], "name": b["name"], "kind": b["kind"], "limit": b["limit"]} for b in data["blocks"]],
     }
     env = Environment(loader=FileSystemLoader(source), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)

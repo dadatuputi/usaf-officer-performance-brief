@@ -13,9 +13,11 @@ import subprocess
 import sys
 import threading
 import tomllib
+import zipfile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from xml.etree import ElementTree
 
 import openpyxl
 import pytest
@@ -101,7 +103,7 @@ def fill(page, draft):
 def page_result(page):
     return page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#report article')].map((node) => [
         node.querySelector('[data-final]').dataset.final,
-        { text: node.querySelector('.final').textContent, count: node.querySelector('.count').textContent.split('/')[0],
+        { text: node.querySelector('.final').textContent, count: String(report().blocks.find((block) => block.block === node.querySelector('[data-final]').dataset.final).length),
           warnings: [...node.querySelectorAll('.warnings li')].map((item) => [...item.childNodes].map((part) => part.className === 'cite' ? `(${part.textContent})` : part.textContent).join('')) }]))""")
 
 
@@ -439,6 +441,8 @@ def test_the_section_list_is_on_every_sheet(sheets):
         assert formulas[name].freeze_panes == "E2"
         shown = {row[0]: row[1] for row in sheets["breaks"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
         assert (shown["Improving the Unit"], shown["Managing Resources"]) == ("350/350", "1 warning")
+        shown = {row[0]: row[1] for row in sheets["clean"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
+        assert [shown[block] for block in ("Managing Resources", "Rater stratification", "HLR stratification")] == ["Not used", "Filled", "Not used"]
 
 
 def test_the_section_list_counts_and_warns(page):
@@ -446,6 +450,13 @@ def test_the_section_list_counts_and_warns(page):
     shown = page.eval_on_selector_all("nav a:has(.count)", "all => Object.fromEntries(all.map((link) => [link.firstElementChild.textContent, [link.querySelector('.count').textContent, link.querySelector('.meter')?.style.getPropertyValue('--full')]]))")
     assert shown["Improving the Unit"] == ["350/350", "100%"]
     assert shown["Managing Resources"][0] == "1 warning"
+    for text in ("THIS SECTION NOT USED", "The rater is also the HLR", "Rater is also the HLR"):
+        fill(page, {"hlr": text, "rater_strat": text})
+        assert page.text_content("nav [data-total='hlr']") == page.text_content("nav [data-total='rater_strat']") == "Not used"
+        assert not page.is_visible("[data-meter='hlr']")
+    fill(page, {"hlr": "", "rater_strat": "#3/7 Capts"})
+    assert page.is_visible("[data-meter='hlr']")
+    assert (page.text_content("nav [data-total='hlr']"), page.text_content("nav [data-total='rater_strat']")) == ("0/250", "Filled")
     page.click("nav a[href='#mission']")
     page.click("#mission .working summary >> nth=0")
     page.fill("#mission-1-action", "Led them")
@@ -468,3 +479,77 @@ def test_colors_are_readable(mode):
             assert contrast(theme[text], theme[ground]) >= 4.5, (text, ground)
     assert contrast(theme["on_accent"], theme["accent"]) >= 4.5
     assert contrast(theme["edge"], theme["page"]) >= 3
+
+
+def test_every_sheet_shows_the_result(sheets):
+    """The counts, warnings and text on the sheets a person reads are the calculated ones."""
+    places = guide_cells()
+    for name, book in sheets.items():
+        result = sheet_result(book)
+        report = [[cell for cell in row if cell is not None] for row in book["Report"].iter_rows(min_col=6, values_only=True)]
+        report = [row for row in report if row]
+        for key, block in BLOCKS.items():
+            text, warnings = result[key]["text"], "   •   ".join(result[key]["warnings"])
+            sheet, limit = book[block["name"]], block["limit"]
+            unused = text.upper() in DATA["about"]["unused"]
+            length = "Not used" if unused else f"{len(text)}/{limit}" if limit else "Filled" if text else None
+            assert (sheet["H3"].value or None) == length, (name, key)
+            assert [block["name"], length] in report or [block["name"]] in report and not length, (name, key)
+            for shown in filter(None, (text, warnings)):
+                assert [shown] in report, (name, key)
+            assert not warnings or warnings in [cell for row in sheet.iter_rows(values_only=True) for cell in row], (name, key)
+            if key in AREAS:
+                for n, statement in enumerate(DRAFTS[name].get(key, ("", "")), 1):
+                    cell = sheet[places[block["name"]][f"Statement {n}"]]
+                    assert sheet.cell(cell.row - 2, 9).value == len(" ".join(statement.split())), (name, key, n)
+            if limit:
+                for each in book.worksheets[:-1]:
+                    row = next(cell.row for (cell,) in each.iter_rows(min_col=2, max_col=2) if cell.value == block["name"])
+                    assert each.cell(row + 1, 2).value == (0 if unused else len(text)), (name, key, each.title)
+
+
+def test_meters_links_and_lists():
+    """Read from the file itself, since openpyxl drops the solid Excel meters when it saves."""
+    book = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
+    limits = [block["limit"] for block in BLOCKS.values() if block["limit"]]
+    with zipfile.ZipFile(SITE / "opb-worksheet.xlsx") as file:
+        raw = [file.read(f"xl/worksheets/sheet{n}.xml").decode() for n in range(1, len(book.sheetnames) + 1)]
+    for sheet, xml in zip(book.worksheets[:-1], raw):
+        bars = [rule.dataBar for area in sheet.conditional_formatting for rule in area.rules if rule.type == "dataBar"]
+        assert [[float(end.val) for end in bar.cfvo] for bar in bars] == [[0, limit] for limit in limits], sheet.title
+        assert xml.count("<x14:dataBar ") == len(limits), sheet.title
+        for row in sheet.iter_rows():
+            for cell in row:
+                if not cell.hyperlink:
+                    continue
+                if cell.hyperlink.location and not cell.hyperlink.target:
+                    target, _, place = cell.hyperlink.location.rpartition("!")
+                    assert target.strip("'") in book.sheetnames and book[target.strip("'")][place], cell.coordinate
+                else:
+                    assert cell.hyperlink.target.startswith("https://"), cell.coordinate
+    for block in BLOCKS.values():
+        lists = book[block["name"]].data_validations.dataValidation
+        if block["kind"] == "stratification":
+            assert [item.formula1 for item in lists] == [f'"{",".join(block["phrases"])}"']
+            assert str(lists[0].sqref).split(":")[0] == guide_cells()[block["name"]]["Text"]
+
+
+def test_excel_accepts_the_formulas():
+    """Limits that Excel enforces and LibreOffice doesn't."""
+    old = {"CHAR", "FIND", "IF", "IFERROR", "INDEX", "ISNUMBER", "LEN", "LOWER", "MATCH", "OR", "SUBSTITUTE", "TRIM", "UPPER"}
+    with zipfile.ZipFile(SITE / "opb-worksheet.xlsx") as file:
+        assert 'fullCalcOnLoad="1"' in file.read("xl/workbook.xml").decode()
+        for name in file.namelist():
+            if not name.startswith("xl/worksheets/sheet"):
+                continue
+            for formula in ElementTree.fromstring(file.read(name)).iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}f"):
+                strings = re.findall(r'"((?:[^"]|"")*)"', formula.text)
+                code = re.sub(r'"(?:[^"]|"")*"', "", formula.text)
+                deep = depth = 0
+                for mark in code:
+                    depth += (mark == "(") - (mark == ")")
+                    deep = max(deep, depth)
+                assert len(formula.text) <= 8192 and deep <= 64 and depth == 0, (name, formula.text)
+                assert all(len(text) <= 255 for text in strings), (name, formula.text)
+                # Excel shows #NAME? for a newer function without its prefix.
+                assert set(re.findall(r"([\w.]+)\(", code)) <= old | {"_xlfn.TEXTJOIN"}, (name, formula.text)
