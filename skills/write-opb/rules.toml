@@ -52,19 +52,19 @@ examples_from = "sample OPB"
 name = "Job Proficiency"
 definition = "Demonstrates knowledge and professional skill in assigned duties, achieving positive results and impact in support of the mission."
 page = 5
-verbs = ["accomplished", "achieved", "applied", "commanded", "completed", "conducted", "executed", "implemented", "led", "operated", "performed", "planned", "produced"]
+verbs = ["accomplished", "achieved", "applied", "attained", "built", "captured", "commanded", "completed", "conducted", "demonstrated", "employed", "ensured", "exceeded", "excelled", "executed", "exploited", "extracted", "honed", "implemented", "increased", "led", "maintained", "operated", "performed", "planned", "practiced", "prepared", "produced", "proved", "provided", "solved", "supported", "surpassed", "sustained", "utilized"]
 
 [[blocks.qualities]]
 name = "Initiative"
 definition = "Assesses and takes independent or directed action to complete a task or mission that influences the mission or organization."
 page = 5
-verbs = ["activated", "anticipated", "created", "developed", "drove", "established", "expedited", "generated", "initiated", "introduced", "launched", "originated", "pioneered", "spearheaded"]
+verbs = ["acted", "activated", "anticipated", "capitalized", "catalyzed", "challenged", "compelled", "created", "developed", "drove", "endeavored", "escalated", "established", "expanded", "expedited", "forced", "generated", "ignited", "initiated", "instigated", "introduced", "launched", "obtained", "originated", "pioneered", "prevented", "prompted", "propelled", "sought", "sparked", "spearheaded", "stimulated", "strove"]
 
 [[blocks.qualities]]
 name = "Adaptability"
 definition = "Adjusts to changing conditions, to include plans, information, processes, requirements, and obstacles in accomplishing the mission."
 page = 5
-verbs = ["adjusted", "augmented", "averted", "converted", "corrected", "expanded", "overcame", "persevered", "rectified", "reformed", "reorganized", "revised", "transformed"]
+verbs = ["adapted", "adjusted", "augmented", "averted", "avoided", "bolstered", "confronted", "continued", "converted", "corrected", "decentralized", "deterred", "employed", "endeavored", "expanded", "localized", "overcame", "persevered", "rectified", "reformed", "regenerated", "rehabilitated", "renegotiated", "renewed", "reorganized", "revised", "revived", "solved", "sustained", "tightened", "transformed"]
 
 [[blocks]]
 id = "people"
@@ -82,19 +82,19 @@ examples_from = "sample OPB"
 name = "Collaboration"
 definition = "Works with others to achieve shared objectives and complete tasks or missions as a cohesive unit."
 page = 5
-verbs = ["arranged", "assembled", "chaired", "collaborated", "consolidated", "consulted", "contributed", "coordinated", "facilitated", "formed", "negotiated", "organized", "rallied"]
+verbs = ["appointed", "arranged", "assembled", "assigned", "assisted", "built", "chaired", "collaborated", "consolidated", "consulted", "contacted", "contributed", "cooperated", "coordinated", "delegated", "enriched", "established", "facilitated", "focused", "formed", "helped", "negotiated", "organized", "rallied", "recruited", "related", "supported"]
 
 [[blocks.qualities]]
 name = "Emotional Intelligence"
 definition = "Exercises self-awareness, manages their own emotions effectively, demonstrates an understanding of others’ emotions, and appropriately manages relationships."
 page = 5
-verbs = ["advised", "counseled", "cultivated", "encouraged", "energized", "inspired", "invigorated", "motivated", "recognized", "resolved", "settled", "strengthened"]
+verbs = ["acted", "advised", "appointed", "aroused", "assisted", "assured", "bolstered", "challenged", "considered", "counseled", "cultivated", "demonstrated", "developed", "embodied", "emulated", "encouraged", "energized", "enriched", "helped", "honed", "impassioned", "inspired", "invigorated", "kindled", "motivated", "recognized", "rejuvenated", "resolved", "settled", "stimulated", "strengthened", "supported", "sustained", "trained"]
 
 [[blocks.qualities]]
 name = "Communication"
 definition = "Articulates information in a clear and timely manner, both verbally and non-verbally, through active listening and messaging tailored to the appropriate audience."
 page = 5
-verbs = ["articulated", "clarified", "communicated", "composed", "defined", "documented", "edited", "instructed", "interpreted", "persuaded", "published", "reported", "taught", "trained"]
+verbs = ["advised", "articulated", "asserted", "clarified", "communicated", "compiled", "composed", "contacted", "defined", "demonstrated", "displayed", "documented", "edited", "elicited", "formulated", "framed", "instructed", "interpreted", "interviewed", "marketed", "negotiated", "persuaded", "prepared", "prompted", "propagated", "published", "recommended", "reported", "taught", "trained"]
 
 [[blocks]]
 id = "resources"
@@ -112,13 +112,13 @@ examples_from = "sample OPB"
 name = "Stewardship"
 definition = "Demonstrates responsible management of assigned resources, which may include time, equipment, people, funds, and/or facilities."
 page = 6
-verbs = ["acquired", "administered", "centralized", "consolidated", "controlled", "decreased", "managed", "minimized", "procured", "programmed", "reduced", "renovated", "saved", "scheduled"]
+verbs = ["acquired", "administered", "assigned", "bought", "capitalized", "centralized", "collected", "consolidated", "contracted", "controlled", "decreased", "doubled", "employed", "expanded", "increased", "liquidated", "located", "maintained", "managed", "minimized", "obtained", "procured", "programmed", "purchased", "reduced", "rehabilitated", "renegotiated", "renovated", "saved", "scheduled", "sustained", "tightened", "utilized"]
 
 [[blocks.qualities]]
 name = "Accountability"
 definition = "Takes responsibility for the actions and behaviors of self and/or team; demonstrates reliability and transparency."
 page = 6
-verbs = ["assessed", "audited", "authorized", "corrected", "documented", "enforced", "ensured", "inspected", "investigated", "monitored", "oversaw", "regulated", "supervised"]
+verbs = ["adhered", "administered", "appraised", "assessed", "assured", "audited", "authorized", "conformed", "controlled", "corrected", "delegated", "documented", "enforced", "ensured", "inspected", "investigated", "maintained", "managed", "monitored", "oversaw", "prevented", "rectified", "regulated", "reported", "required", "scrutinized", "supervised", "terminated", "tightened"]
 
 [[blocks]]
 id = "unit"
@@ -136,13 +136,13 @@ examples_from = "sample OPB"
 name = "Decision Making"
 definition = "Makes well-informed, effective, and timely decisions under one’s control that weigh constraints, risks, and benefits."
 page = 6
-verbs = ["analyzed", "appraised", "approved", "assessed", "calculated", "compared", "determined", "estimated", "forecasted", "identified", "projected", "quantified", "researched", "resolved", "selected"]
+verbs = ["analyzed", "anticipated", "appraised", "approved", "assessed", "authorized", "calculated", "compared", "computed", "considered", "determined", "estimated", "forecasted", "framed", "identified", "investigated", "projected", "quantified", "recommended", "rejected", "researched", "resolved", "scrutinized", "selected", "settled", "solved", "studied", "terminated"]
 
 [[blocks.qualities]]
 name = "Innovation"
 definition = "Thinks creatively about different ways to solve problems, implements improvements, and demonstrates calculated risk-taking."
 page = 6
-verbs = ["conceived", "designed", "developed", "devised", "enhanced", "explored", "formulated", "improved", "invented", "modernized", "redesigned", "refined", "revitalized", "simplified", "standardized", "tested"]
+verbs = ["adapted", "built", "catalyzed", "conceived", "converted", "created", "designed", "developed", "devised", "enhanced", "explored", "fabricated", "formulated", "improved", "introduced", "invented", "modernized", "originated", "pioneered", "produced", "redesigned", "refined", "reformed", "rejuvenated", "renovated", "revitalized", "revived", "simplified", "solved", "sparked", "standardized", "tested", "transformed"]
 
 [[blocks]]
 id = "mandatory"

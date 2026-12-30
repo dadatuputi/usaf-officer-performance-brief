@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import tomllib
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -343,7 +344,7 @@ def test_citations_open_the_afi(page):
         assert re.fullmatch(re.escape(afi) + r"#page=\d+", url), text
         assert target == "_blank"
     book = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
-    cited = [row[2] for row in book["Rules"].iter_rows(min_row=3) if re.match("Para|Table", str(row[2].value))]
+    cited = [row[6] for row in book["Rules"].iter_rows(min_row=3) if re.match("Para|Table", str(row[6].value))]
     assert len(cited) == len([rule for rule in DATA["rules"] if rule["kind"] == "rule"])
     for cell in cited:
         assert cell.hyperlink.target == afi
@@ -381,7 +382,8 @@ def test_the_skill_checks_a_draft(tmp_path):
 
 def test_a_verb_goes_in_at_the_cursor(page):
     page.click("nav a[href='#mission']")
-    page.click("#mission summary >> nth=0")
+    for summary in page.query_selector_all("#mission .working summary"):
+        summary.click()
     page.click("[data-verb='led']")
     assert "Place the cursor" in page.text_content("#toast span")
     for start, cursor, result in (("", 0, "Led "), ("Capt Snuffy", 11, "Capt Snuffy led "), ("Capt Snuffy 12 Airmen.", 12, "Capt Snuffy led 12 Airmen."), ("One.", 4, "One. Led ")):
@@ -423,5 +425,46 @@ def test_opens_without_a_connection(browser):
     server.shutdown()
     server.server_close()
     page.reload()
-    assert page.text_content("h1") == DATA["about"]["title"]
+    assert page.text_content("h1") == "OPB worksheet"
     context.close()
+
+
+def test_the_section_list_is_on_every_sheet(sheets):
+    formulas = openpyxl.load_workbook(SITE / "opb-worksheet.xlsx")
+    names = [*(block["name"] for block in BLOCKS.values()), "Report", "Notes", "Rules", "Sources"]
+    assert [sheet.title for sheet in formulas if sheet.sheet_state == "visible"] == names
+    for name in names:
+        links = [cell.value for (cell,) in formulas[name].iter_rows(min_col=2, max_col=2) if cell.hyperlink]
+        assert links == names
+        assert formulas[name].freeze_panes == "E2"
+        shown = {row[0]: row[1] for row in sheets["breaks"][name].iter_rows(min_col=2, max_col=3, values_only=True)}
+        assert (shown["Improving the Unit"], shown["Managing Resources"]) == ("350/350", "1 warning")
+
+
+def test_the_section_list_counts_and_warns(page):
+    fill(page, DRAFTS["breaks"])
+    shown = page.eval_on_selector_all("nav a:has(.count)", "all => Object.fromEntries(all.map((link) => [link.firstElementChild.textContent, [link.querySelector('.count').textContent, link.querySelector('.meter')?.style.getPropertyValue('--full')]]))")
+    assert shown["Improving the Unit"] == ["350/350", "100%"]
+    assert shown["Managing Resources"][0] == "1 warning"
+    page.click("nav a[href='#mission']")
+    page.click("#mission .working summary >> nth=0")
+    page.fill("#mission-1-action", "Led them")
+    assert page.text_content("[data-working='mission-1']") == "1 filled"
+
+
+def contrast(first, second):
+    def light(color):
+        parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        return sum(weight * (part / 12.92 if part <= .04045 else ((part + .055) / 1.055) ** 2.4) for weight, part in zip((.2126, .7152, .0722), parts))
+    high, low = sorted((light(first), light(second)), reverse=True)
+    return (high + .05) / (low + .05)
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_colors_are_readable(mode):
+    theme = tomllib.loads((ROOT / "theme.toml").read_text(encoding="utf-8"))[mode]
+    for text in ("ink", "muted", "accent", "bad"):
+        for ground in ("page", "soft"):
+            assert contrast(theme[text], theme[ground]) >= 4.5, (text, ground)
+    assert contrast(theme["on_accent"], theme["accent"]) >= 4.5
+    assert contrast(theme["edge"], theme["page"]) >= 3

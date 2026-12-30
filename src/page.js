@@ -138,16 +138,16 @@ function render() {
     const text = finalText(block);
     const over = block.limit && text.length > block.limit;
     const found = warnings(block, text);
+    const problems = found.length + (over ? 1 : 0);
+    for (const node of all(`[data-meter="${block.id}"]`)) {
+      node.style.setProperty("--full", `${Math.min(100, (text.length / block.limit) * 100)}%`);
+      node.classList.toggle("over", Boolean(problems));
+    }
     for (const node of all(`[data-total="${block.id}"]`)) {
       const inNav = node.closest("nav");
-      node.textContent = !text && inNav ? "" : block.limit ? `${text.length}/${block.limit}` : inNav ? "" : String(text.length);
-      if (inNav && found.length) {
-        const flag = document.createElement("span");
-        flag.className = "flag";
-        flag.textContent = `${found.length} to check`;
-        node.append(node.textContent ? "\n" : "", flag);
-      }
-      node.classList.toggle("over", Boolean(over));
+      if (inNav && problems) node.textContent = `${problems} ${problems === 1 ? "warning" : "warnings"}`;
+      else node.textContent = block.limit ? `${text.length}/${block.limit}` : inNav && !text ? "" : String(text.length);
+      node.classList.toggle("over", Boolean(inNav ? problems : over));
     }
     for (const list of all(`[data-warnings="${block.id}"]`)) {
       const items = found.map(({ check, word }) => {
@@ -184,6 +184,10 @@ function render() {
       if (list.textContent !== items.map((item) => item.textContent).join("")) list.replaceChildren(...items);
     }
     all(`[data-final="${block.id}"]`).forEach((node) => { node.textContent = text; });
+  }
+  for (const node of all("[data-working]")) {
+    const filled = ["qualities", ...working.map(([id]) => id)].filter((id) => getField(`${node.dataset.working}-${id}`).trim()).length;
+    node.textContent = filled ? `${filled} filled` : "";
   }
   all("[data-length]").forEach((node) => { node.textContent = clean($(node.dataset.length).value).length; });
 }
@@ -224,7 +228,7 @@ document.addEventListener("focusin", ({ target }) => { if (target.matches("texta
 document.addEventListener("mousedown", (event) => { if (event.target.closest("[data-verb]")) event.preventDefault(); });
 
 function addVerb(verb, view) {
-  if (!writing || !view.contains(writing)) return toast("Place the cursor in a Text, Action or Impact box");
+  if (!writing || !view.contains(writing)) return toast("Place the cursor in a Statement, Action or Impact box");
   const before = writing.value.slice(0, writing.selectionStart);
   const after = writing.value.slice(writing.selectionEnd);
   const word = /(^|[.!?]["”]?\s+)$/.test(/\s$/.test(before) || !before ? before : `${before} `) ? verb[0].toUpperCase() + verb.slice(1) : verb;

@@ -231,13 +231,13 @@ STILL NEEDED
 
 The empty worksheet is at https://dadatuputi.github.io/usaf-officer-performance-brief/opb-worksheet.xlsx. Write only these cells; formulas do the rest. "Statement 1 first" is TRUE, or FALSE to put statement 2 first.
 
-- Duty description: Text B5
-- Executing the Mission: Statement 1 first C4, Statement 1 B6, Statement 2 E6
-- Leading People: Statement 1 first C4, Statement 1 B6, Statement 2 E6
-- Managing Resources: Statement 1 first C4, Statement 1 B6, Statement 2 E6
-- Improving the Unit: Statement 1 first C4, Statement 1 B6, Statement 2 E6
-- Mandatory comments: Text B5
-- Rater stratification: Text B5
-- HLR assessment: Text B5
-- HLR stratification: Text B5
-- Notes: Notes B2
+- Duty description: Text F17
+- Executing the Mission: Statement 1 F17, Statement 2 F39, Statement 1 first G59
+- Leading People: Statement 1 F17, Statement 2 F39, Statement 1 first G59
+- Managing Resources: Statement 1 F17, Statement 2 F37, Statement 1 first G55
+- Improving the Unit: Statement 1 F17, Statement 2 F37, Statement 1 first G55
+- Mandatory comments: Text F17
+- Rater stratification: Text F15
+- HLR assessment: Text F17
+- HLR stratification: Text F17
+- Notes: Notes F7

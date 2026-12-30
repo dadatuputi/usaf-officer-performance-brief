@@ -25,6 +25,7 @@ import workbook  # noqa: E402
 
 GROUPS = ["Statements", "Duty description", "Stratification", "Mandatory comments", "Recommendations", "Leave out", "Get help"]
 WORKING = [("action", "Action"), ("impact", "Impact")]
+WRITERS = {"Rater": "Rater", "HLR": "Higher level reviewer"}
 EXTRAS = [("report", "Report"), ("rules", "Rules"), ("sources", "Sources and downloads")]
 # Turns on the page's tools for an AI assistant in Chrome's trial. Public, and tied to the site's address.
 # From https://developer.chrome.com/origintrials/
@@ -65,7 +66,7 @@ def page(data, theme, guide_text):
     env = Environment(loader=FileSystemLoader(source), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     csp = f"default-src 'none'; script-src {digest(js)}; style-src {digest(css)}; img-src data:; base-uri 'none'; require-trusted-types-for 'script'; trusted-types opb; worker-src 'self'; form-action 'none'"
     return env.get_template("page.html").render(
-        **data, css=Markup(css), js=Markup(js), csp=Markup(csp), extras=EXTRAS, working=WORKING, downloads=DOWNLOADS, webmcp_token=WEBMCP_TOKEN,
+        **data, css=Markup(css), js=Markup(js), csp=Markup(csp), extras=EXTRAS, writers=WRITERS, working=WORKING, downloads=DOWNLOADS, webmcp_token=WEBMCP_TOKEN,
         data=Markup(json.dumps(embedded, ensure_ascii=False).replace("<", "\\u003c")),
     )
 
@@ -113,7 +114,7 @@ def main():
     data = load()
     theme = tomllib.loads((HERE / "theme.toml").read_text(encoding="utf-8"))
     OUT.mkdir(exist_ok=True)
-    cells = workbook.build(OUT / "opb-worksheet.xlsx", data, theme["light"], WORKING)
+    cells = workbook.build(OUT / "opb-worksheet.xlsx", data, theme["light"], WORKING, WRITERS)
     guide_text = guide(data, cells)
     write_skill(guide_text)
     (OUT / "llms.txt").write_text(llms(data), encoding="utf-8")

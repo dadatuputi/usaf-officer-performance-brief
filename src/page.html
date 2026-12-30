@@ -24,7 +24,7 @@
 {%- endmacro %}
 <body>
 <header class="bar">
-  <h1>{{ about.title }}</h1>
+  <h1>OPB worksheet</h1>
   <div class="actions">
     <button type="button" popovertarget="notes-panel">Notes</button>
     <button type="button" id="open">Open</button>
@@ -41,10 +41,14 @@
 </div>
 <div class="frame">
 <nav aria-label="Sections">
-  {% for block in blocks %}
-  <a href="#{{ block.id }}"><span>{{ block.name }}</span><span class="count" data-total="{{ block.id }}"></span></a>
+  {% for author, name in writers.items() %}
+  <h2>{{ name }}</h2>
+  {% for block in blocks if block.author == author %}
+  <a href="#{{ block.id }}"><span>{{ block.name }}</span><span class="count" data-total="{{ block.id }}"></span>{% if block.limit %}<i class="meter" data-meter="{{ block.id }}"></i>{% endif %}</a>
   {% endfor %}
-  {% for id, name in extras %}<a href="#{{ id }}"{% if loop.first %} class="gap"{% endif %}><span>{{ name }}</span></a>{% endfor %}
+  {% endfor %}
+  <h2>Finish</h2>
+  {% for id, name in extras %}<a href="#{{ id }}"><span>{{ name }}</span></a>{% endfor %}
 </nav>
 <main>
 {% for block in blocks %}
@@ -60,7 +64,7 @@
         <p class="summary">{{ block.summary }} {{ cite(block) }}</p>
         <ul class="warnings" data-warnings="{{ block.id }}" aria-live="polite"></ul>
         {% if block.kind != "area" %}
-        {{ field(block.id ~ "-text", "Text", 7 if block.kind == "text" else 2) }}
+        {{ field(block.id ~ "-text", "Text", 5 if block.kind == "text" else 2) }}
         {% if block.phrases %}
         <div class="label" id="{{ block.id }}-wording">Wording from the AFI</div>
         <div class="phrases" role="group" aria-labelledby="{{ block.id }}-wording">
@@ -70,14 +74,15 @@
         {% else %}
         <div class="statements">
           {% for n in (1, 2) %}
-          <fieldset>
-            <legend>Statement {{ n }}</legend>
-            {{ field(block.id ~ "-" ~ n, "Text", 6) }}
+          <fieldset aria-label="Statement {{ n }}">
+            {{ field(block.id ~ "-" ~ n, "Statement " ~ n, 3) }}
+            <details class="working"><summary>Action, impact and qualities<span class="count" data-working="{{ block.id }}-{{ n }}"></span></summary>
+            <div class="halves">{% for id, name in working %}{{ field(block.id ~ "-" ~ n ~ "-" ~ id, name, 2) }}{% endfor %}</div>
             <div class="label" id="{{ block.id }}-{{ n }}-q">Qualities shown</div>
             <div class="qualities" role="group" aria-labelledby="{{ block.id }}-{{ n }}-q">
               {% for quality in block.qualities %}<label><input type="checkbox" name="{{ block.id }}-{{ n }}-qualities" value="{{ quality.name }}">{{ quality.name }}</label>{% endfor %}
             </div>
-            {% for id, name in working %}{{ field(block.id ~ "-" ~ n ~ "-" ~ id, name, 2) }}{% endfor %}
+            </details>
           </fieldset>
           {% endfor %}
         </div>
@@ -98,7 +103,7 @@
       <div class="head"><h3>Airman Leadership Qualities</h3><a class="cite" href="{{ block.qualities[0].url }}" target="_blank" rel="noopener">Table 2.2</a></div>
       <dl class="body">
         {% for quality in block.qualities %}
-        <dt>{{ quality.name }}</dt><dd>{{ quality.definition }}<details><summary>Verbs</summary>
+        <dt>{{ quality.name }}</dt><dd>{{ quality.definition }}<details{% if loop.first %} open{% endif %}><summary>Verbs</summary>
           <div class="verbs">{% for verb in quality.verbs %}<button type="button" data-verb="{{ verb }}">{{ verb }}</button>{% endfor %}</div>
           <p class="cite">From {% for source in sources if "verbs" in source %}<a class="cite" href="{{ source.url }}" target="_blank" rel="noopener">{{ source.verbs }}</a>{% if not loop.last %} and {% endif %}{% endfor %}</p>
         </details></dd>
