@@ -18,7 +18,7 @@ In this skill's folder:
 
 Online:
 
-- https://dadatuputi.github.io/usaf-officer-performance-brief/: the worksheet, where the user opens, edits and checks the draft. The same address with `opb-worksheet.xlsx`, `SKILL.md` or `opb-skill.zip` after it has the spreadsheet, the newest version of this guide, and this whole folder.
+- https://opb.aflink.us/: the worksheet, where the user opens, edits and checks the draft. The same address with `opb-worksheet.xlsx`, `SKILL.md` or `opb-skill.zip` after it has the spreadsheet, the newest version of this guide, and this whole folder.
 - https://github.com/dadatuputi/usaf-officer-performance-brief: the source of all of these, and where to report a mistake. Drafting does not need it.
 
 ## Steps
@@ -32,7 +32,7 @@ Online:
 7. Check each block against the rules, then fix it, in the first way you can:
    - In the worksheet page with its tools: write_opb_blocks, then check_opb.
    - With code: save the draft and run `python3 scripts/check_opb.py draft.txt` from this skill's folder.
-   - Otherwise: give no counts and ask the user to press Open in the worksheet and paste the draft, which counts and checks it: https://dadatuputi.github.io/usaf-officer-performance-brief/
+   - Otherwise: give no counts and ask the user to press Open in the worksheet and paste the draft, which counts and checks it: https://opb.aflink.us/
 8. List what still needs the user: every [NEED], every acronym to look up, and the blocks only the rater or HLR can decide.
 
 Done means: every block is filled or marked, each statement has an action and an impact, and you can point to the user's words for every claim.
@@ -240,7 +240,7 @@ STILL NEEDED
 
 ## Fill in opb-worksheet.xlsx, only if you can edit files
 
-The empty worksheet is at https://dadatuputi.github.io/usaf-officer-performance-brief/opb-worksheet.xlsx. Write only these cells; formulas do the rest. "Statement 1 first" is TRUE, or FALSE to put statement 2 first.
+The empty worksheet is at https://opb.aflink.us/opb-worksheet.xlsx. Write only these cells; formulas do the rest. "Statement 1 first" is TRUE, or FALSE to put statement 2 first.
 
 - Duty description: Text F17
 - Executing the Mission: Statement 1 F17, Statement 2 F39, Statement 1 first G59

@@ -109,7 +109,9 @@ blockquote { margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--l
 .links li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 16px; align-items: center; border-top: 1px solid var(--line); }
 .links a { display: flex; align-items: center; min-height: 44px; }
 .links span { color: var(--muted); }
-.privacy { margin-top: 24px; color: var(--muted); font-size: .875rem; }
+.privacy, .origin { color: var(--muted); font-size: .875rem; }
+.privacy { margin-top: 24px; }
+.origin a { display: inline-flex; align-items: center; min-height: 44px; }
 
 dialog { width: min(640px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--edge); border-radius: 8px; background: var(--page); color: var(--ink); }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
@@ -138,7 +140,7 @@ dialog .actions { justify-content: flex-end; }
 }
 @media print {
   body { background: #fff; color: #000; }
-  .bar, nav, .picker, button, #notes-panel, .privacy, #toast, .view { display: none !important; }
+  .bar, nav, .picker, button, #notes-panel, .privacy, .origin, #toast, .view { display: none !important; }
   #report { display: block !important; }
   .frame { display: block; }
   .pane { border: 0; }

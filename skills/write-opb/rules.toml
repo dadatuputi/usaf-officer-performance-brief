@@ -10,7 +10,7 @@
 title = "Officer Performance Brief worksheet"
 edition = "AFI 36-2406, 22 August 2025, with Change 1 (27 May 2026) and AFGM2026-01 (7 August 2026)"
 checked = "27 December 2026"
-site = "https://dadatuputi.github.io/usaf-officer-performance-brief/"
+site = "https://opb.aflink.us/"
 repository = "https://github.com/dadatuputi/usaf-officer-performance-brief"
 limits = "The AFI gives no number of characters: comments are \"limited to the space provided\", and it sets no length for mandatory comments or stratifications. The 350 for each performance area, 350 for mandatory comments and 250 for the HLR assessment come from the Air Force's 2023 OPB overview, which describes the blocks in myEval. The 450 for the duty description and 45 for each stratification are what fits on AF Form 715 (26 March 2026), the offline version. myEval has the final say."
 scope = "Air Force officers: Regular Air Force, Reserve and Air National Guard. Not the Space Force."

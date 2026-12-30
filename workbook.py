@@ -122,6 +122,10 @@ class Workbook:
         unit = self.group(sheet, unit, "Finish")
         for name in ("Report", "Notes", "Rules", "Sources"):
             unit = self.entry(sheet, unit, name, current)
+        small = {"font_size": 11, "valign": "vcenter", "text_wrap": False}
+        sheet.write_string(tall(unit + 1), NAME, f"Built {self.data['about']['built']}", self.style(font_color="muted", **small))
+        sheet.write_url(tall(unit + 2), NAME, self.data["about"]["repository"], self.style(font_color="accent", underline=1, **small), "Source code on GitHub")
+        unit += 3
         used = max(unit, used)
         for i in range(used):
             sheet.set_row(tall(i), TALL)

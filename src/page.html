@@ -167,7 +167,6 @@
       </ul>
       <h3>About</h3>
       <p>{{ about.scope }}</p>
-      <p>Unofficial. <a href="{{ about.repository }}">Source code and issues</a></p>
     </div>
   </div>
 </section>
@@ -176,6 +175,7 @@
   <textarea id="notes" rows="8" spellcheck="true" autofocus></textarea>
 </aside>
 <p class="privacy">Text stays on this page until you copy it, save it, or let an assistant in your browser read it.</p>
+<p class="origin">Unofficial. Built {{ about.built }}. <a href="{{ about.repository }}" target="_blank" rel="noopener">Source code on GitHub</a></p>
 </main>
 </div>
 
