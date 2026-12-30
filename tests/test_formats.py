@@ -5,6 +5,7 @@
 
 Needs LibreOffice (soffice) to calculate the spreadsheet.
 """
+import json
 import os
 import re
 import shutil
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import openpyxl
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).parents[1]
@@ -64,7 +66,7 @@ def expected(draft):
 def browser():
     with sync_playwright() as play:
         path = "/opt/pw-browsers/chromium"
-        chrome = play.chromium.launch(executable_path=path if os.path.exists(path) else None)
+        chrome = play.chromium.launch(executable_path=path if os.path.exists(path) else None, args=["--enable-features=WebMCP"])
         yield chrome
         chrome.close()
 
@@ -263,11 +265,79 @@ def test_llms_txt_links_to_built_files():
     site = DATA["about"]["site"]
     links = re.findall(r"^- \[[^]]+\]\(([^)]+)\): .+$", text, re.M)
     assert text.startswith(f"# {DATA['about']['title']}\n")
-    assert len(links) == 3
+    assert len(links) == 4
     for link in links:
         assert link.startswith(site)
         assert (SITE / (link[len(site):] or "index.html")).is_file()
     assert f'rel="describedby" href="{site}llms.txt"' in (SITE / "index.html").read_text(encoding="utf-8")
+
+
+def test_rules_json_checks_like_the_page(page):
+    """how_to_check, followed step by step."""
+    data = json.loads((SITE / "rules.json").read_text(encoding="utf-8"))
+    for name, draft in DRAFTS.items():
+        page.reload()
+        fill(page, draft)
+        shown = page.evaluate("report()")["blocks"]
+        for block, text in zip(shown, expected(draft).values()):
+            found = []
+            for check in data["checks"] if text else []:
+                if block["block"] not in check["blocks"]:
+                    continue
+                lower = text.lower()
+                words = " " + " ".join(re.sub(r"""[.,;:()“”'’/\-–—"]""", " ", lower).split()) + " "
+                for phrase in check["allow"]:
+                    words = words.replace(f" {phrase} ", " | ")
+                hit = any(word["find"] in (lower if word["exact"] else words) for word in check["words"])
+                if hit != check["missing"]:
+                    found.append(check["text"])
+            assert (block["text"], block["length"], [warning["problem"] for warning in block["warnings"]]) == (text, len(text), found), (name, block["name"])
+
+
+def test_copy_for_an_agent(page):
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    fill(page, {"duty": "Leads 40 Airmen."})
+    page.click("nav a[href='#report']")
+    page.click("[data-copy='agent']")
+    text = page.evaluate("navigator.clipboard.readText()")
+    assert text.startswith((SITE / "opb-agent-guide.txt").read_text().strip())
+    assert text.split("THE USER'S DRAFT SO FAR")[1].strip().startswith("OFFICER PERFORMANCE BRIEF DRAFT\n\nDUTY DESCRIPTION (limit 450)\nLeads 40 Airmen.")
+
+
+def test_an_assistant_can_use_the_page(browser):
+    """WebMCP needs a secure address and the flag set in browser()."""
+    page = browser.new_page()
+    page.route("https://opb.test/", lambda route: route.fulfill(path=SITE / "index.html", content_type="text/html"))
+    page.goto("https://opb.test/")
+
+    def call(name, values):
+        return page.evaluate("""async ([name, values]) => {
+            const tool = (await document.modelContext.getTools()).find((item) => item.name === name);
+            const answer = await document.modelContext.executeTool(tool, values);
+            return typeof answer === 'string' ? JSON.parse(answer) : answer; }""", [name, values])
+
+    assert call("get_opb_guide", {})["guide"] == (SITE / "opb-agent-guide.txt").read_text()
+    fill(page, {"duty": "Keep me", "people": ("Old", "Older")})
+    answer = call("write_opb_blocks", {"blocks": [{"block": "mission", "text": "My #1 captain.\nSecond."}, {"block": "people", "text": "Third."}]})
+    assert answer == call("check_opb", {})
+    blocks = {block["block"]: block for block in answer["blocks"]}
+    assert [blocks[key]["text"] for key in ("duty", "mission", "people")] == ["Keep me", "My #1 captain. Second.", "Third."]
+    assert blocks["mission"]["warnings"] == [{"problem": "Ranking outside a stratification block", "word": "#", "cite": "Para 3.15.4"}]
+    assert page.text_content("#toast span") == "2 blocks written"
+    page.click("#toast button")
+    assert page_result(page)["people"]["text"] == "Old Older"
+    for bad in ({"blocks": [{"block": "wrong", "text": "x"}]}, {"blocks": []}, {"blocks": [{"block": "duty", "text": "x"}, {"block": "hlr", "text": 5}]}):
+        try:
+            assert "Nothing written" in call("write_opb_blocks", bad)["error"]
+        except PlaywrightError:
+            pass  # the browser may refuse the input itself
+    assert page_result(page)["duty"]["text"] == "Keep me"
+    page.close()
+
+
+def test_injected_script_is_refused(page):
+    assert page.evaluate("() => { try { document.body.innerHTML = '<b>x</b>'; return 'ran'; } catch (error) { return error.name; } }") == "TypeError"
+    page.problems.clear()
 
 
 def test_guide_and_rules_match():

@@ -5,6 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="{{ csp }}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Write an Air Force Officer Performance Brief against the rules of AFI 36-2406. Works offline.">
+{% if webmcp_token %}
+<meta http-equiv="origin-trial" content="{{ webmcp_token }}">
+{% endif %}
 <title>{{ about.title }}</title>
 <link rel="icon" href="data:,">
 <link rel="describedby" href="{{ about.site }}llms.txt" type="text/markdown">
@@ -108,7 +111,7 @@
 
 <section id="report" class="view single">
   <div class="pane">
-    <div class="head"><h2>Report</h2><button type="button" id="print">Print</button><button type="button" class="primary" data-copy="all">Copy all</button></div>
+    <div class="head"><h2>Report</h2><button type="button" id="print">Print</button><button type="button" data-copy="agent">Copy for an AI agent</button><button type="button" class="primary" data-copy="all">Copy all</button></div>
     <div class="body">
       {% for block in blocks %}
       <article>
@@ -167,7 +170,7 @@
     </div>
   </div>
 </section>
-<p class="privacy">Text stays on this page until you copy or save it.</p>
+<p class="privacy">Text stays on this page until you copy it, save it, or let an assistant in your browser read it.</p>
 </main>
 </div>
 

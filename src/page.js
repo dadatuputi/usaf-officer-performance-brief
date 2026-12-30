@@ -1,5 +1,5 @@
 "use strict";
-const { blocks, checks, working, notes, title } = JSON.parse(document.getElementById("data").textContent);
+const { blocks, checks, working, notes, title, guide } = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 
@@ -50,6 +50,17 @@ function setField(field, value) {
   else boxes(field).forEach((box) => { box.checked = value.toLowerCase().includes(box.value.toLowerCase()); });
 }
 
+// An area takes one statement to a line.
+function setBlock(block, value) {
+  if (block.kind !== "area") {
+    $(`${block.id}-text`).value = value;
+    return;
+  }
+  const [first = "", ...rest] = value.split(/\n+/).map(clean).filter(Boolean);
+  $(`${block.id}-1`).value = first;
+  $(`${block.id}-2`).value = rest.join(" ");
+}
+
 function draft() {
   const parts = [title];
   for (const { name, block, field } of sections) {
@@ -82,11 +93,7 @@ function load(text) {
   for (const [{ block, field }, body] of found) {
     const value = body.join("\n").trim();
     if (field) setField(field, value);
-    else if (block.kind === "area") {
-      const [first = "", ...rest] = value.split(/\n+/).map(clean).filter(Boolean);
-      $(`${block.id}-1`).value = first;
-      $(`${block.id}-2`).value = rest.join(" ");
-    } else $(`${block.id}-text`).value = value;
+    else setBlock(block, value);
   }
   if (stray.length) $("notes-sorting").value = [stray.join("\n"), $("notes-sorting").value].filter(Boolean).join("\n\n");
   return [...found.keys()].filter((section) => section.block).length;
@@ -205,7 +212,8 @@ document.addEventListener("click", ({ target }) => {
   const button = target.closest("button");
   if (!button) return;
   const { copy: id, phrase, swap } = button.dataset;
-  if (id) copy(id === "all" ? draft() : finalText(blocks.find((block) => block.id === id)));
+  if (id === "agent") copy(`${guide}\n\nTHE USER'S DRAFT SO FAR\n\n${draft()}`);
+  else if (id) copy(id === "all" ? draft() : finalText(blocks.find((block) => block.id === id)));
   if (phrase) {
     const box = $(`${button.dataset.for}-text`);
     const replace = $(button.dataset.for).dataset.kind === "stratification" || phrase === "THIS SECTION NOT USED";
@@ -263,6 +271,72 @@ $("toast").lastElementChild.addEventListener("click", () => {
   $("toast").hidden = true;
   render();
 });
+
+// Tools for an AI assistant in the browser (WebMCP): https://developer.chrome.com/docs/ai/webmcp
+
+function report() {
+  return {
+    blocks: blocks.map((block) => {
+      const text = finalText(block);
+      return {
+        block: block.id, name: block.name, text, length: text.length, limit: block.limit,
+        over_limit: Boolean(block.limit && text.length > block.limit),
+        warnings: warnings(block, text).map(({ check, word }) => ({ problem: check.text, word, cite: check.cite })),
+      };
+    }),
+    notes: Object.fromEntries(notes.map(([id]) => [id, $(`notes-${id}`).value])),
+  };
+}
+
+const noInput = { type: "object", properties: {} };
+const tools = [{
+  name: "get_opb_guide",
+  title: "Read the OPB guide",
+  description: "The steps, blocks, character limits and AFI 36-2406 rules for writing an Air Force Officer Performance Brief (OPB). Read it before drafting.",
+  inputSchema: noInput,
+  annotations: { readOnlyHint: true },
+  execute: () => ({ guide }),
+}, {
+  name: "check_opb",
+  title: "Read and check the OPB",
+  description: "The text now on the page, block by block, with its length, its limit and any rule it seems to break.",
+  inputSchema: noInput,
+  annotations: { readOnlyHint: true },
+  execute: report,
+}, {
+  name: "write_opb_blocks",
+  title: "Write OPB blocks",
+  description: "Replaces the text of the blocks given, leaves the others alone, and returns the same check as check_opb. The user sees the change and can undo it. Write only facts the user gave.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      blocks: {
+        type: "array",
+        minItems: 1,
+        items: {
+          type: "object",
+          properties: {
+            block: { type: "string", enum: blocks.map((block) => block.id) },
+            text: { type: "string", description: "The whole block. In a performance area, one statement to a line." },
+          },
+          required: ["block", "text"],
+        },
+      },
+    },
+    required: ["blocks"],
+  },
+  annotations: { readOnlyHint: false },
+  execute({ blocks: wanted } = {}) {
+    const found = Array.isArray(wanted) ? wanted.map((item) => blocks.find((block) => block.id === item?.block)) : [];
+    if (!found.length || found.includes(undefined) || wanted.some((item) => typeof item.text !== "string")) {
+      return { error: `Nothing written. Give each block a text and one of these names: ${blocks.map((block) => block.id).join(", ")}.` };
+    }
+    change(`${found.length} ${found.length === 1 ? "block" : "blocks"} written`, () => found.forEach((block, i) => setBlock(block, wanted[i].text)));
+    location.hash = found.length === 1 ? found[0].id : "report";
+    return report();
+  },
+}];
+for (const tool of tools) document.modelContext?.registerTool(tool);
 
 render();
 show();

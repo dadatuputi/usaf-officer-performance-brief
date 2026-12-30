@@ -23,9 +23,11 @@ The web page sends nothing anywhere and keeps nothing after you close it. **Save
 
 ## Use an AI agent
 
-1. Give the agent the guide, or paste its text. GenAI.mil accepts a `.txt` upload.
+1. On the web page, open the Report, press **Copy for an AI agent**, and paste into the chat. That gives the agent the guide and your draft so far. Or upload the guide: GenAI.mil accepts a `.txt` file.
 2. Ask: "Follow this guide and help me write an OPB." Then give it your notes for the rating period.
 3. On the web page, press **Open** and paste the answer. The page counts and checks it.
+
+An assistant built into the browser can read the guide, write blocks and check them on the page itself, where the browser supports [WebMCP](https://developer.chrome.com/docs/ai/webmcp), a trial in Chrome. An agent that runs code can use the rules and checks in `rules.json`, and `llms.txt` points agents that find the site to all of this.
 
 Use "Capt Snuffy" in place of the real name, enter only what the AI tool is approved to hold, and check every fact and number yourself.
 
